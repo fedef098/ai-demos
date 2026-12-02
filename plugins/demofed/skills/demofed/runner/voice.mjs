@@ -10,6 +10,13 @@
 //                      setup-voice.sh y ~1 GB de pesos la primera vez.
 //   espeak           — smoke test del pipeline. Suena a robot; sirve para
 //                      verificar que la mezcla funciona sin bajar 1 GB.
+//   elevenlabs       — API de ElevenLabs. DEMO_TTS_VOICE es el voice_id; la key
+//                      sale de ELEVENLABS_API_KEY o de ~/.config/elevenlabs/key.
+//                      Modelo: narration.model o DEMO_ELEVEN_MODEL (default
+//                      eleven_multilingual_v2). El modelo entra en el hash de la
+//                      caché: cambiarlo re-sintetiza. El texto va tal cual, sin
+//                      re-deletrear el inglés: los modelos multilingües dicen
+//                      "email" o "New link" bien con la ortografía real.
 //
 // ── Por qué hay caché ────────────────────────────────────────────────────────
 // Grabar una demo son 3-6 intentos: cambia un selector, se rompe un await, se
@@ -26,6 +33,7 @@ export const DEFAULTS = {
   provider: process.env.DEMO_TTS_PROVIDER ?? "kokoro",
   voice: process.env.DEMO_TTS_VOICE ?? "ef_dora",
   lang: process.env.DEMO_TTS_LANG ?? "e",
+  model: process.env.DEMO_ELEVEN_MODEL ?? "eleven_multilingual_v2",
 };
 
 const KOKORO_PY = new URL("./kokoro_synth.py", import.meta.url).pathname;
@@ -40,8 +48,8 @@ function venvPython() {
  * Sintetiza un lote. `items` es [{ key, text }]; devuelve un Map key → { wav, ms, hash }.
  * Los que ya están en caché no se re-sintetizan.
  */
-export function synthAll(items, { provider, voice, lang, cacheDir } = {}) {
-  const cfg = { ...DEFAULTS, provider: provider ?? DEFAULTS.provider, voice: voice ?? DEFAULTS.voice, lang: lang ?? DEFAULTS.lang };
+export function synthAll(items, { provider, voice, lang, model, cacheDir } = {}) {
+  const cfg = { ...DEFAULTS, provider: provider ?? DEFAULTS.provider, voice: voice ?? DEFAULTS.voice, lang: lang ?? DEFAULTS.lang, model: model ?? DEFAULTS.model };
   mkdirSync(cacheDir, { recursive: true });
 
   const planned = items
@@ -94,6 +102,36 @@ function synthBatch(items, cfg) {
     return;
   }
 
+  if (cfg.provider === "elevenlabs") {
+    const keyFile = join(process.env.HOME ?? "", ".config", "elevenlabs", "key");
+    const key = process.env.ELEVENLABS_API_KEY ?? (existsSync(keyFile) ? readFileSync(keyFile, "utf8").trim() : "");
+    if (!key) throw new Error(`Falta la key de ElevenLabs: ELEVENLABS_API_KEY o ${keyFile}`);
+    // La key viaja por env a un node hijo, nunca por argv (se vería en ps).
+    const child = `
+      const items = JSON.parse(process.env.ELEVEN_JOB);
+      const { writeFileSync } = await import("node:fs");
+      for (const it of items) {
+        const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + process.env.ELEVEN_VOICE + "?output_format=mp3_44100_128", {
+          method: "POST",
+          headers: { "xi-api-key": process.env.ELEVEN_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+          body: JSON.stringify({ text: it.text, model_id: process.env.ELEVEN_MODEL, language_code: process.env.ELEVEN_LANG || undefined,
+            voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: Number(process.env.ELEVEN_SPEED || 1) } }),
+        });
+        if (!r.ok) { console.error("ElevenLabs", r.status, (await r.text()).slice(0, 300)); process.exit(1); }
+        writeFileSync(it.out + ".mp3", Buffer.from(await r.arrayBuffer()));
+      }`;
+    execFileSync("node", ["--input-type=module", "-e", child], {
+      stdio: ["ignore", "inherit", "inherit"],
+      env: { ...process.env, ELEVEN_KEY: key, ELEVEN_VOICE: cfg.voice, ELEVEN_MODEL: cfg.model,
+        ELEVEN_LANG: process.env.DEMO_ELEVEN_LANG ?? "", ELEVEN_JOB: JSON.stringify(items.map((i) => ({ text: i.text, out: i.wav }))) },
+    });
+    for (const it of items) {
+      run("ffmpeg", ["-y", "-loglevel", "error", "-i", `${it.wav}.mp3`, "-ar", "24000", "-ac", "1", it.wav]);
+      run("rm", ["-f", `${it.wav}.mp3`]);
+    }
+    return;
+  }
+
   throw new Error(
     `Proveedor de TTS '${cfg.provider}' desconocido. Usá 'kokoro' (voz real) o 'espeak' (smoke test).\n` +
       `    Para enchufar uno cloud, implementalo acá en synthBatch(): debe dejar un WAV por item en item.wav.`,
@@ -108,8 +146,11 @@ function synthBatch(items, cfg) {
  *  en un PR. El string que entra al hash es idéntico, así que la caché existente
  *  sigue siendo válida. */
 function fingerprint(cfg, text) {
+  // El modelo sólo cuenta para elevenlabs: así las cachés de kokoro y espeak
+  // que ya existen siguen valiendo.
+  const model = cfg.provider === "elevenlabs" ? `\0${cfg.model}` : "";
   return createHash("sha1")
-    .update(`${cfg.provider}\0${cfg.voice}\0${cfg.lang}\0${text.trim()}`)
+    .update(`${cfg.provider}\0${cfg.voice}\0${cfg.lang}${model}\0${text.trim()}`)
     .digest("hex")
     .slice(0, 16);
 }

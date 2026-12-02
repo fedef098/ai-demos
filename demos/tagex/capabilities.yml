@@ -1,0 +1,26 @@
+# What Tagex can do, for the demo catalog. Only the areas a demo covers so far.
+capabilities:
+  - id: rol-agencia
+    title: An agency works inside the brand's workspace with its own role (Agencia)
+    priority: high
+  - id: pixeles-agencia
+    title: The agency loads the brand's analytics pixels without touching branding or settings
+    priority: high
+  - id: cuenta-existente
+    title: Someone who already has a Tagex account joins another workspace with the same login
+    priority: high
+  - id: alta-sin-password
+    title: A new member is added without a password and chooses their own through a one-time link
+    priority: high
+  - id: nuevo-link
+    title: A fresh link for someone who never activated; the old one stops working
+    priority: medium
+  - id: rechazos-claros
+    title: Adding someone who is already a member, or pending activation, is refused with the reason and the way out
+    priority: medium
+  - id: roles-reales
+    title: The team list shows each person's real role
+    priority: medium
+  - id: datos-cuenta-compartida
+    title: Name and phone of an account shared with another workspace are read-only for the admin
+    priority: medium

@@ -1,0 +1,68 @@
+{
+  "id": "agencias",
+  "title": "La agencia entra con su cuenta, y cada persona elige su contraseña",
+  "promise": "La marca suma a su agencia a Tagex con el rol Agencia y la cuenta que ya tiene, y a la gente nueva sin inventarle contraseñas: cada uno elige la suya con un link de un solo uso.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-02T22:30:50.350Z",
+  "commit": "7d31a6d",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 197400,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 7953222,
+    "sha256": "c2333e18f71b0fe42aadb40e8a2326ec3fd04a293a0ad1c33499ac8abd229a79"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "agencia-se-suma",
+      "title": "La agencia entra con la cuenta que ya tiene",
+      "proves": "Rol Agencia asignable desde el alta; una cuenta de Tagex existente se suma al espacio sin contraseña nueva.",
+      "watch": "El diálogo final dice «Added to this workspace» y no muestra ningún link: la cuenta conserva su nombre y su contraseña.",
+      "startMs": 4,
+      "endMs": 39737
+    },
+    {
+      "id": "agencia-pixeles",
+      "title": "La agencia instala los píxeles, y nada más",
+      "proves": "Una cuenta con dos espacios cambia de uno a otro; con el rol Agencia ve y guarda sólo los píxeles de la configuración.",
+      "watch": "Después de cambiar de espacio, arriba a la derecha Tomás figura como «Agencia». La configuración le muestra sólo «Analytics pixels».",
+      "startMs": 39737,
+      "endMs": 69433
+    },
+    {
+      "id": "alta-sin-password",
+      "title": "Nadie le inventa la contraseña a otro",
+      "proves": "El alta de una persona nueva no pide contraseña; devuelve un link de un solo uso, que además se manda por email.",
+      "watch": "El link se muestra una sola vez («This is the only time the link is shown here»); el servidor guarda sólo su hash.",
+      "startMs": 69433,
+      "endMs": 111104
+    },
+    {
+      "id": "su-password",
+      "title": "Cada uno elige su contraseña y entra",
+      "proves": "El link de activación deja elegir la contraseña y entra directo al espacio, con su rol.",
+      "watch": "Lucía fue dada de alta por el seed con el mismo endpoint que usa el formulario; su link es el que devolvió el producto.",
+      "startMs": 111104,
+      "endMs": 128844
+    },
+    {
+      "id": "nuevo-link",
+      "title": "Un link perdido tiene arreglo",
+      "proves": "Volver a agregar a alguien pendiente se rechaza con un mensaje que dice qué hacer; «New link» emite uno nuevo y el anterior deja de funcionar.",
+      "watch": "Un solo aviso de error, con el motivo del servidor. El link viejo de Joaquín abre la página de link inválido.",
+      "startMs": 128844,
+      "endMs": 170234
+    },
+    {
+      "id": "el-equipo",
+      "title": "Cada uno, con su rol; y sus datos, de cada uno",
+      "proves": "La lista muestra el rol real de cada membresía; el nombre y el teléfono de una cuenta compartida con otro espacio quedan en solo lectura.",
+      "watch": "Tomás figura como «Agencia», no como «User». Al editarlo, nombre y apellido están deshabilitados, con la nota que lo explica.",
+      "startMs": 170234,
+      "endMs": 197400
+    }
+  ]
+}

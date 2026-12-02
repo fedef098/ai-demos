@@ -15,6 +15,7 @@
 demos/**/*.mp4
 demos/**/*.webm
 demos/**/*.wav
+demos/**/*.mp3
 demos/**/*.jpg
 demos/**/*.png
 

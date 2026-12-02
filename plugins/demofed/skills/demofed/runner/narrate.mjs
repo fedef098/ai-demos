@@ -57,6 +57,7 @@ export function narrate(demoPath) {
     provider: demo.narration?.provider ?? DEFAULTS.provider,
     voice: demo.narration?.voice ?? DEFAULTS.voice,
     lang: demo.narration?.lang ?? DEFAULTS.lang,
+    model: demo.narration?.model ?? DEFAULTS.model,
   };
 
   const cues = collectCues(demo);

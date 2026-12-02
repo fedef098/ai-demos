@@ -1,0 +1,239 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: agencias
+product: Tagex
+archetype: custom
+title: La agencia entra con su cuenta, y cada persona elige su contraseña
+titleCard: false
+promise: >
+  La marca suma a su agencia a Tagex con el rol Agencia y la cuenta que ya tiene, y a
+  la gente nueva sin inventarle contraseñas: cada uno elige la suya con un link de un
+  solo uso.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-02, card TAGEX-7) sin nombrar una audiencia puntual:
+    demo de producto de lo nuevo de Agencias, contada por resultados y sin jerga técnica,
+    para quien administra Tagex en una marca y trabaja con una agencia.
+  in:
+    - El rol Agencia, con permiso para los píxeles, y la marca sumando a una persona de su agencia
+    - Sumar a alguien que ya tiene cuenta en Tagex (entra sin contraseña nueva)
+    - Alta sin contraseña con link de un solo uso; la persona elige la suya
+    - «New link» para quien nunca activó, y el link viejo deja de funcionar
+    - Rechazo claro al volver a agregar a alguien pendiente; rol real en la lista; nombre de una cuenta compartida en solo lectura
+  out:
+    - El rechazo de alguien que ya es miembro activo (mismo mecanismo que el pendiente; se eligió el que muestra la salida)
+    - Recorrer lo que la Agencia NO puede hacer fuera de la configuración (exportar clientes, claves de API, marcas). Se nombra en el rol, no se recorre
+    - Los emails (staging los manda a los alias +test; el link se ve en pantalla)
+  environment: >
+    Staging (https://tagex-qa.adavance.com, Railway Tagex / staging, deploy de c2fce962).
+    El seed crea de cero los espacios ficticios «Cervecería Andina» y «Agencia Pampa» con
+    personas en alias +test de federicofiorottowork, y mintea las sesiones de Carolina y Tomás.
+  approved_by: "Federico (dueño de producto), 2026-12-02: pidió la demo de TAGEX-7 con la voz de ElevenLabs"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: carolina
+    name: Carolina Méndez
+    context: Administra Tagex en Cervecería Andina. Trabaja con una agencia de marketing de afuera.
+    auth: { via: storageState, file: ./seeds/.state/carolina.json }
+  - as: tomas
+    name: Tomás Ibarra
+    context: Dueño de Agencia Pampa. Ya usa Tagex en su propio espacio y lleva las campañas de la cervecería.
+    auth: { via: storageState, file: ./seeds/.state/tomas.json }
+  - as: lucia
+    name: Lucía Pérez
+    context: Marketing de la cervecería. Carolina la sumó esta mañana; todavía no entró nunca.
+    auth: { via: none }
+  - as: joaquin
+    name: Joaquín Sosa
+    context: Analista de la cervecería. Lo sumaron hace días y nunca activó su cuenta.
+    auth: { via: none }
+
+world:
+  seed: ./seeds/agencias.mjs
+  assert:
+    - existen Cervecería Andina (Carolina admin, Valentina, Diego) y Agencia Pampa (Tomás admin)
+    - Lucía y Joaquín están pendientes, con un link de activación cada uno
+    - Martina no existe
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+
+scenes:
+  - id: agencia-se-suma
+    title: "La agencia entra con la cuenta que ya tiene"
+    proves: Rol Agencia asignable desde el alta; una cuenta de Tagex existente se suma al espacio sin contraseña nueva.
+    covers: [rol-agencia, cuenta-existente]
+    watch: "El diálogo final dice «Added to this workspace» y no muestra ningún link: la cuenta conserva su nombre y su contraseña."
+    beats:
+      - as: carolina
+        go: /users
+        awaits: users-page
+        say: Carolina maneja Tagex en Cervecería Andina, y su agencia de marketing necesita entrar.
+        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
+        voice: Carolina maneja TagEx en Cervecería Andina, y su agencia de marketing necesita entrar.
+      - click: users-list-view
+        awaits: users-row-any
+      - click: add-user
+        awaits: wizard-first-name
+      - type: { target: wizard-first-name, text: "Tomás" }
+      - type: { target: wizard-last-name, text: "Ibarra" }
+      - type: { target: wizard-email, text: "${TOMAS_EMAIL}" }
+        say: Tomás ya usa Tagex en su propia agencia. Alcanza con su email.
+        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
+        voice: Tomás ya usa TagEx en su propia agencia. Alcanza con su email.
+      - click: wizard-continue
+        awaits: role-agencia
+      - click: role-agencia
+        awaits: role-agencia-scope
+        say: "Rol Agencia: experiencias, campañas y píxeles, sin tocar la marca ni exportar clientes."
+        voice: "Lo suma con el rol Agencia: experiencias, campañas y píxeles, sin tocar la marca ni exportar clientes."
+      - click: wizard-continue
+        awaits: wizard-create
+      - click: wizard-create
+        awaits: added-dialog
+        say: Como ya tenía cuenta, entra con su login de siempre. Nadie le inventa una contraseña.
+      - click: dialog-done
+        awaits: row-tomas
+
+  - id: agencia-pixeles
+    title: "La agencia instala los píxeles, y nada más"
+    proves: Una cuenta con dos espacios cambia de uno a otro; con el rol Agencia ve y guarda sólo los píxeles de la configuración.
+    covers: [rol-agencia, pixeles-agencia, cuenta-existente]
+    watch: Después de cambiar de espacio, arriba a la derecha Tomás figura como «Agencia». La configuración le muestra sólo «Analytics pixels».
+    beats:
+      - as: tomas
+        go: /home
+        awaits: tomas-menu
+        say: Del otro lado, Tomás trabaja en Agencia Pampa, su propio espacio en Tagex.
+        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
+        voice: Del otro lado, Tomás trabaja en Agencia Pampa, su propio espacio en TagEx.
+      - click: tomas-menu
+        awaits: switch-andina
+        say: En su menú ya aparece Cervecería Andina, con la misma cuenta.
+      - click: switch-andina
+        awaits: tomas-as-agencia
+      - go: /settings/organization
+        awaits: pixel-meta
+        say: "En la configuración ve sólo los píxeles: ni el nombre, ni el logo, ni la marca."
+      - type: { target: pixel-meta, text: "730415298866102" }
+        say: Carga el píxel de Meta de la cervecería, para medir sus campañas.
+      - click: pixels-save
+        awaits: pixels-saved
+        say: Lo guarda él mismo, sin pedirle nada a Carolina.
+
+  - id: alta-sin-password
+    title: "Nadie le inventa la contraseña a otro"
+    proves: El alta de una persona nueva no pide contraseña; devuelve un link de un solo uso, que además se manda por email.
+    covers: [alta-sin-password]
+    watch: El link se muestra una sola vez («This is the only time the link is shown here»); el servidor guarda sólo su hash.
+    beats:
+      - as: carolina
+        go: /users
+        awaits: users-page
+        say: Carolina también suma a Martina, que diseña experiencias y es nueva en Tagex.
+        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
+        voice: Carolina también suma a Martina, que diseña experiencias y es nueva en TagEx.
+      - click: add-user
+        awaits: wizard-first-name
+      - type: { target: wizard-first-name, text: "Martina" }
+      - type: { target: wizard-last-name, text: "Ruiz" }
+      - type: { target: wizard-email, text: "${MARTINA_EMAIL}" }
+      - highlight: wizard-signin-note
+        say: "El formulario ya no pide contraseña: la va a elegir ella."
+      - click: wizard-continue
+        awaits: role-editor
+      - click: role-editor
+      - click: wizard-continue
+        awaits: wizard-create
+      - click: wizard-create
+        awaits: created-dialog
+        say: Tagex genera un link de un solo uso para que Martina elija su contraseña.
+        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
+        voice: TagEx genera un link de un solo uso para que Martina elija su contraseña.
+      - highlight: claim-link-box
+        say: Se muestra una única vez, y además le llega por email.
+      - click: dialog-done
+        awaits: users-row-any
+
+  - id: su-password
+    title: "Cada uno elige su contraseña y entra"
+    proves: El link de activación deja elegir la contraseña y entra directo al espacio, con su rol.
+    covers: [alta-sin-password]
+    watch: Lucía fue dada de alta por el seed con el mismo endpoint que usa el formulario; su link es el que devolvió el producto.
+    beats:
+      - as: lucia
+        go: ${LUCIA_CLAIM}
+        awaits: claim-password
+        say: A Lucía, Carolina la sumó esta mañana. Abre el link que le llegó.
+      - type: { target: claim-password, text: "${LUCIA_PW}" }
+        say: Elige su propia contraseña, que nadie más conoce.
+      - type: { target: claim-confirm, text: "${LUCIA_PW}" }
+      - click: claim-submit
+        awaits: lucia-menu
+        say: Y entra directo a Cervecería Andina, con su rol de Marketing.
+
+  - id: nuevo-link
+    title: "Un link perdido tiene arreglo"
+    objection: true
+    proves: Volver a agregar a alguien pendiente se rechaza con un mensaje que dice qué hacer; «New link» emite uno nuevo y el anterior deja de funcionar.
+    covers: [rechazos-claros, nuevo-link]
+    watch: Un solo aviso de error, con el motivo del servidor. El link viejo de Joaquín abre la página de link inválido.
+    beats:
+      - as: carolina
+        go: /users
+        awaits: row-joaquin-new-link
+        say: Joaquín nunca activó su cuenta, y su link se perdió entre los mails.
+      - click: add-user
+        awaits: wizard-first-name
+      - type: { target: wizard-first-name, text: "Joaquín" }
+      - type: { target: wizard-last-name, text: "Sosa" }
+      - type: { target: wizard-email, text: "${JOAQUIN_EMAIL}" }
+      - click: wizard-continue
+        awaits: role-analista
+      - click: role-analista
+      - click: wizard-continue
+        awaits: wizard-create
+      - click: wizard-create
+        awaits: refusal-toast
+        say: "Volver a agregarlo no duplica nada: Tagex explica qué pasa y qué hacer."
+        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
+        voice: "Volver a agregarlo no duplica nada: TagEx explica qué pasa y qué hacer."
+      - click: wizard-close
+        awaits: row-joaquin-new-link
+      - click: row-joaquin-new-link
+        awaits: reissued-dialog
+        say: Con New link sale un link nuevo, y el anterior deja de servir.
+      - click: dialog-done
+      - as: joaquin
+        go: ${JOAQUIN_OLD_CLAIM}
+        awaits: claim-dead
+        say: Si alguien abre el link viejo, ya no funciona.
+
+  - id: el-equipo
+    title: "Cada uno, con su rol; y sus datos, de cada uno"
+    proves: La lista muestra el rol real de cada membresía; el nombre y el teléfono de una cuenta compartida con otro espacio quedan en solo lectura.
+    covers: [roles-reales, datos-cuenta-compartida]
+    watch: Tomás figura como «Agencia», no como «User». Al editarlo, nombre y apellido están deshabilitados, con la nota que lo explica.
+    hold: 3s
+    beats:
+      - as: carolina
+        go: /users
+        awaits: row-tomas-role
+        say: De vuelta en la lista, cada persona aparece con su rol real. Tomás, como Agencia.
+      - highlight: row-tomas-role
+      - click: row-tomas-edit
+        awaits: wizard-locked-note
+      - highlight: wizard-locked-note
+        say: "Y sus datos son suyos: el nombre y el teléfono los cambia Tomás, desde su perfil."

@@ -1,0 +1,49 @@
+# The ONLY file with selectors for the Tagex demos. Tagex's UI is in English (the
+# default vocabulary); the narration is in Spanish.
+targets:
+  # ── Users (the brand's admin) ─────────────────────────────────────────────
+  users-page:            'h1:has-text("Users")'
+  users-list-view:       '[data-testid="view-toggle-list"]'
+  users-row-any:         '[data-testid="list-row"]'
+  add-user:              'button:has-text("Add User")'
+  row-tomas:             '[data-testid="list-row"]:has-text("Tomás Ibarra")'
+  row-tomas-role:        '[data-testid="list-row"]:has-text("Tomás Ibarra") span:text-is("Agencia")'
+  row-tomas-edit:        '[data-testid="list-row"]:has-text("Tomás Ibarra") button[aria-label="Edit user"]'
+  row-joaquin-new-link:  '[data-testid="list-row"]:has-text("Joaquín Sosa") button[aria-label="New link"]'
+
+  # ── The add / edit wizard ─────────────────────────────────────────────────
+  wizard-first-name:     '[data-testid="wizard-dialog"] input[placeholder="John"]'
+  wizard-last-name:      '[data-testid="wizard-dialog"] input[placeholder="Doe"]'
+  wizard-email:          '[data-testid="wizard-dialog"] input[placeholder="name@company.com"]'
+  wizard-signin-note:    '[data-testid="wizard-dialog"] >> text=You do not choose a password here'
+  wizard-continue:       '[data-testid="wizard-dialog"] button:has-text("Continue")'
+  wizard-create:         '[data-testid="wizard-dialog"] button:has-text("Create User")'
+  wizard-close:          '[data-testid="wizard-dialog"] button:has(svg.lucide-x)'
+  wizard-locked-note:    '[data-testid="wizard-dialog"] >> text=This person also belongs to another workspace'
+  role-agencia:          '[data-testid="wizard-dialog"] button:has(p:text-is("Agencia"))'
+  role-agencia-scope:    '[data-testid="wizard-dialog"] p:has-text("Agency working for this workspace")'
+  role-editor:           '[data-testid="wizard-dialog"] button:has(p:text-is("Editor"))'
+  role-analista:         '[data-testid="wizard-dialog"] button:has(p:text-is("Analista"))'
+
+  # ── What creating answers ─────────────────────────────────────────────────
+  added-dialog:          'div[role="dialog"]:has(h2:text-is("Added to this workspace"))'
+  created-dialog:        'div[role="dialog"]:has(h2:text-is("User created"))'
+  reissued-dialog:       'div[role="dialog"]:has(h2:text-is("New link"))'
+  claim-link-box:        'div[role="dialog"] code'
+  dialog-done:           'div[role="dialog"] button:text-is("Done")'
+  refusal-toast:         'li[data-state="open"]:has-text("has not activated their account yet")'
+
+  # ── Tomás, the agency ─────────────────────────────────────────────────────
+  tomas-menu:            'button[aria-haspopup="menu"]:has-text("Tomás Ibarra")'
+  switch-andina:         '[role="menuitem"]:has-text("Cervecería Andina")'
+  tomas-as-agencia:      'button[aria-haspopup="menu"]:has-text("Agencia")'
+  pixel-meta:            '#wsPixel-meta'
+  pixels-save:           'button:has-text("Save pixels")'
+  pixels-saved:          'li[data-state="open"]:has-text("Pixels updated")'
+
+  # ── The claim link ────────────────────────────────────────────────────────
+  claim-password:        '#claim-password'
+  claim-confirm:         '#claim-password-confirmation'
+  claim-submit:          'form button[type="submit"]'
+  claim-dead:            'a[href="/login"]'
+  lucia-menu:            'button[aria-haspopup="menu"]:has-text("Lucía Pérez")'

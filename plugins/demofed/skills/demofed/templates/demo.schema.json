@@ -84,9 +84,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "provider": { "type": "string", "enum": ["kokoro", "espeak"], "default": "kokoro", "description": "espeak sólo para smoke tests: suena a robot." },
+            "provider": { "type": "string", "enum": ["kokoro", "espeak", "elevenlabs"], "default": "kokoro", "description": "espeak sólo para smoke tests: suena a robot. elevenlabs usa la API (key en ~/.config/elevenlabs/key) y voice es el voice_id." },
             "voice": { "type": "string", "default": "ef_dora", "description": "Voz del proveedor. Las 'e*' de Kokoro son en español." },
-            "lang": { "type": "string", "default": "e", "description": "Código de idioma de Kokoro: 'e' es español." }
+            "lang": { "type": "string", "default": "e", "description": "Código de idioma de Kokoro: 'e' es español." },
+            "model": { "type": "string", "description": "Sólo elevenlabs: el model_id (eleven_v4, eleven_multilingual_v2...). Default DEMO_ELEVEN_MODEL o eleven_multilingual_v2. Entra en la caché." }
           }
         }
       ]
