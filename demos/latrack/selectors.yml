@@ -612,3 +612,14 @@ targets:
   correo-lista-demo-ventas: 'nav a[data-mail="demo-ventas"]'
   correo-detalles:        'section[data-open] .mail table[style*="border-radius:10px"][style*="background:#f6f7f9"]'
   correo-boton:           'section[data-open] .mail a.btn-link'
+
+  # ── encuestas (poll display: console «Cómo se muestra», pop-up with results, home poll block) ──
+  encuesta-display-bloque: '[data-testid="poll-display-BLOCK"]'
+  encuesta-display-popup: '[data-testid="poll-display-ON_OPEN"]'
+  encuesta-display-dos:   '[data-testid="poll-display-BOTH"]'
+  encuesta-dos-elegido:   '[data-testid="poll-display-BOTH"][aria-checked="true"]'
+  encuesta-resultados:    'div[role="img"][aria-label^="Grupo Frontera:"]'
+  encuesta-barras:        'main div.flex.flex-col.gap-4.p-5:has(div[role="img"])'
+  app-sheet-resultados:   '[data-testid="contest-sheet"] [data-testid="poll-result-1"][aria-label*="Tu voto"]'
+  app-sheet-cerrar-resultados: '[data-testid="contest-sheet-close"]'
+  app-bloque-encuesta:    '[data-testid="poll-block"]:has([data-testid="poll-result-1"][aria-label*="Tu voto"])'

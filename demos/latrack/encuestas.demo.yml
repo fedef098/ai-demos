@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: encuestas
+product: Latrack
+archetype: custom
+title: Encuestas que llegan solas, en pop-up o en el home, con resultados en vivo
+titleCard: false
+promise: >
+  La radio decide cómo le llega cada encuesta al oyente —como bloque en el home, como
+  pop-up al abrir la radio, o las dos— y el oyente ve los resultados en vivo apenas vota.
+
+intake:
+  audience: >
+    Dueños y gerentes de radio y el equipo de Adavance (efetrack). Tienen que ver que la
+    radio elige por dónde llega la encuesta, que el oyente vota y ve resultados en el acto,
+    y que el pop-up no molesta.
+  in:
+    - Crear la encuesta "Demo ¿Qué canción ponemos a las 7?" y elegir cómo se muestra (las tres opciones con su descripción; se elige «Los dos»)
+    - El pop-up al abrir la radio en la app del oyente (teléfono), el voto y los resultados con «Cerrar»
+    - La misma encuesta como bloque del home, con resultados en vivo y el voto marcado
+    - Que el pop-up no vuelve a salir al reabrir la radio (una vez por encuesta, nunca después de votar)
+    - Los resultados en la consola moviéndose mientras entran votos
+  out:
+    - Sorteos y la elección del ganador (otra demo)
+    - Sponsor de la encuesta, fechas de inicio y cierre, descargar el CSV
+    - Agregar el bloque «Encuesta» en el editor del home (lo deja puesto el seed)
+  environment: >
+    QA (https://qa-latrack.adavance.com), Demo Media / La Brisa, admin de demo. El seed borra
+    las encuestas "Demo …" anteriores, guarda el home de La Brisa y le agrega un bloque de
+    encuesta debajo del hero (se restaura al terminar). Cuando aparece la encuesta suma 41
+    votos de la mañana (installId demo-vote-*) y, después del voto de Vero, sigue sumando
+    uno cada ~4 s. La app es el build web real (staging dd6250e) servido en 127.0.0.1:8791.
+  approved_by: "Federico (dueño de producto), 2026-12-01: pidió la demo de encuestas con la voz nueva"
+
+viewport: desktop
+locale: es-US
+timezone: America/Chicago
+# Voz C (Chatterbox, español) pre-sintetizada en .voice-cache/ con el hash de este proveedor.
+# El motor no conoce "chatterbox": si faltara un clip, narrate falla en vez de usar Kokoro.
+narration: { provider: chatterbox, voice: voz-c, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: productora
+    name: Ana Morales
+    context: Produce la mañana de La Brisa y quiere que la audiencia elija la canción de las 7.
+    auth: { via: storageState, file: ./seeds/.state/admin-session.json }
+  - as: oyente
+    name: Vero
+    label: "Vero · oyente en Houston"
+    device: iphone
+    timezone: America/Chicago
+    context: Escucha La Brisa camino al trabajo.
+
+world:
+  seed: ./seeds/encuestas.mjs
+  assert:
+    - no hay ninguna encuesta "Demo …" en La Brisa
+    - el home publicado de La Brisa tiene un bloque de encuesta debajo del hero
+    - hay un watcher esperando la encuesta nueva para sumar los votos
+
+scenes:
+  - id: crear
+    title: "La radio elige cómo llega la encuesta"
+    proves: Encuesta con tres formas de mostrarse (bloque en el home, pop-up al entrar o las dos), con sus límites explicados.
+    covers: [concursos]
+    watch: Las tres opciones traen su descripción en la consola; el límite del pop-up (tres por día, dos horas entre uno y otro) lo dice la propia opción.
+    beats:
+      - as: productora
+        go: /contests/new
+        awaits: concurso-form
+        say: Ana quiere que los oyentes de La Brisa elijan la canción de las siete.
+      - click: concurso-encuesta
+        awaits: concurso-opciones
+      - type: { target: concurso-pregunta, text: "Demo ¿Qué canción ponemos a las 7?" }
+        say: Escribe la pregunta y las opciones tal cual las va a decir al aire.
+      - type: { target: concurso-opcion-1, text: "Carin León" }
+      - type: { target: concurso-opcion-2, text: "Grupo Frontera" }
+      - click: concurso-agregar-opcion
+        awaits: concurso-opcion-3
+      - type: { target: concurso-opcion-3, text: "Peso Pluma" }
+      - highlight: encuesta-display-bloque
+        say: La encuesta puede quedar como bloque en el home, con los resultados en vivo.
+      - highlight: encuesta-display-popup
+        say: "O como pop-up al abrir la radio: hasta tres por día, con dos horas entre uno y otro."
+        # "pop-up" se parte en el respelling ("pop- áp"): la voz lo lee como se dice en la radio.
+        voice: "O como pópap al abrir la radio: hasta tres por día, con dos horas entre uno y otro."
+      - click: encuesta-display-dos
+        awaits: encuesta-dos-elegido
+        say: "Ana se queda con los dos: sale al abrir la radio y además queda en el home."
+      - click: concurso-crear
+        awaits: concurso-creado
+        say: Al guardarla, la encuesta ya está en la app.
+
+  - id: popup
+    title: "El pop-up la pone delante del oyente"
+    proves: Pop-up de encuesta al abrir la radio, con el voto ahí mismo y los resultados en vivo después de votar.
+    covers: [concursos, app-oyente]
+    watch: El pop-up sale una sola vez por encuesta y solo sobre el inicio; después del voto muestra los porcentajes (se refrescan cada 10 s) y el botón «Cerrar».
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8791/r/la-brisa
+        awaits: app-sheet-encuesta
+        say: Camino al trabajo, en Houston, Vero abre La Brisa y la encuesta la está esperando.
+      - click: app-voto-frontera
+        say: Elige Grupo Frontera y vota sin salir del inicio.
+      - click: app-votar
+        awaits: app-sheet-resultados
+        say: Apenas vota, ve cómo va la encuesta, con su voto marcado.
+      - click: app-sheet-cerrar-resultados
+        awaits: app-bloque-encuesta
+
+  - id: bloque
+    title: "La misma encuesta, en el home"
+    proves: Bloque de encuesta en el home con resultados en vivo y el voto del oyente marcado.
+    covers: [concursos, app-oyente, home-editor]
+    watch: El bloque lo puso el seed en el home de La Brisa (debajo del hero); muestra la encuesta abierta más nueva. Los votos que entran los suma el watcher.
+    beats:
+      - scroll: app-bloque-encuesta
+        say: En el home, la misma encuesta queda como bloque, con sus resultados.
+      - highlight: app-bloque-encuesta
+        say: Las barras se actualizan solas mientras siguen llegando votos.
+
+  - id: sin-molestar
+    title: "El pop-up no persigue al oyente"
+    objection: true
+    proves: El pop-up sale una vez por encuesta, nunca después de votar y nunca encima de otra pantalla; como máximo tres por día.
+    covers: [concursos, app-oyente]
+    watch: Vero recarga la radio (una apertura nueva) y no sale ningún pop-up, ni el de esta encuesta ni el del sorteo activo, porque ya vio uno hace menos de dos horas.
+    hold: 2s
+    beats:
+      - go: http://127.0.0.1:8791/r/la-brisa
+        awaits: app-bloque-encuesta
+        say: Más tarde, Vero vuelve a abrir la radio. El pop-up no vuelve a salir.
+        voice: Más tarde, Vero vuelve a abrir la radio. El pópap no vuelve a salir.
+      - highlight: app-bloque-encuesta
+        say: Sale una vez por encuesta, nunca después de votar y nunca encima de otra pantalla.
+
+  - id: en-vivo
+    title: "Los resultados se mueven mientras el locutor habla"
+    proves: Resultados en la consola que se actualizan solos mientras entran votos.
+    covers: [concursos]
+    watch: "El voto de Vero se suma a los 41 de la mañana; después el watcher suma uno cada ~4 s, con Peso Pluma remontando. La página se refresca cada 15 s."
+    hold: 3s
+    beats:
+      - as: productora
+        go: ${CONTEST_PATH}
+        awaits: encuesta-resultados
+        say: En la consola, el voto de Vero ya está sumado a los de la mañana.
+      - highlight: concurso-en-vivo
+        say: La página se actualiza sola cada quince segundos.
+      - highlight: encuesta-barras
+        wait: 3s
+        say: Mientras el locutor habla, los votos siguen entrando y las barras se mueven.

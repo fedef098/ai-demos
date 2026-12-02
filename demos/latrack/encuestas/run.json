@@ -1,0 +1,60 @@
+{
+  "id": "encuestas",
+  "title": "Encuestas que llegan solas, en pop-up o en el home, con resultados en vivo",
+  "promise": "La radio decide cómo le llega cada encuesta al oyente —como bloque en el home, como pop-up al abrir la radio, o las dos— y el oyente ve los resultados en vivo apenas vota.\n",
+  "product": "Latrack",
+  "recordedAt": "2026-12-01T20:38:40.112Z",
+  "commit": "3322355",
+  "baseUrl": "https://qa-latrack.adavance.com",
+  "durationMs": 104360,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 3559279,
+    "sha256": "9eaf7b800a95afd615dbd37494dfededd005b27b5c28b934a140a7b923d569b8"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "crear",
+      "title": "La radio elige cómo llega la encuesta",
+      "proves": "Encuesta con tres formas de mostrarse (bloque en el home, pop-up al entrar o las dos), con sus límites explicados.",
+      "watch": "Las tres opciones traen su descripción en la consola; el límite del pop-up (tres por día, dos horas entre uno y otro) lo dice la propia opción.",
+      "startMs": 5,
+      "endMs": 37501
+    },
+    {
+      "id": "popup",
+      "title": "El pop-up la pone delante del oyente",
+      "proves": "Pop-up de encuesta al abrir la radio, con el voto ahí mismo y los resultados en vivo después de votar.",
+      "watch": "El pop-up sale una sola vez por encuesta y solo sobre el inicio; después del voto muestra los porcentajes (se refrescan cada 10 s) y el botón «Cerrar».",
+      "startMs": 37501,
+      "endMs": 55181
+    },
+    {
+      "id": "bloque",
+      "title": "La misma encuesta, en el home",
+      "proves": "Bloque de encuesta en el home con resultados en vivo y el voto del oyente marcado.",
+      "watch": "El bloque lo puso el seed en el home de La Brisa (debajo del hero); muestra la encuesta abierta más nueva. Los votos que entran los suma el watcher.",
+      "startMs": 55181,
+      "endMs": 67708
+    },
+    {
+      "id": "sin-molestar",
+      "title": "El pop-up no persigue al oyente",
+      "proves": "El pop-up sale una vez por encuesta, nunca después de votar y nunca encima de otra pantalla; como máximo tres por día.",
+      "watch": "Vero recarga la radio (una apertura nueva) y no sale ningún pop-up, ni el de esta encuesta ni el del sorteo activo, porque ya vio uno hace menos de dos horas.",
+      "startMs": 67708,
+      "endMs": 82325
+    },
+    {
+      "id": "en-vivo",
+      "title": "Los resultados se mueven mientras el locutor habla",
+      "proves": "Resultados en la consola que se actualizan solos mientras entran votos.",
+      "watch": "El voto de Vero se suma a los 41 de la mañana; después el watcher suma uno cada ~4 s, con Peso Pluma remontando. La página se refresca cada 15 s.",
+      "startMs": 82325,
+      "endMs": 104360
+    }
+  ]
+}
