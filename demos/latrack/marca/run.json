@@ -1,52 +1,70 @@
 {
   "id": "marca",
   "title": "Tu marca, y la app cambia al instante",
-  "promise": "La identidad de la radio —logo, colores, tema y redes— se arma en una pantalla con el teléfono al lado, y el kit para reels deja a todo el equipo con el mismo estilo.\n",
+  "promise": "La identidad de la radio —nombre, logo, colores, color de fondo y redes— se cambia en una pantalla con el teléfono al lado, y la app de los oyentes la toma sola; el kit para reels deja a todo el equipo con el mismo estilo.\n",
   "product": "Latrack",
-  "recordedAt": "2026-11-25T17:05:04.874Z",
-  "commit": "982bf3d",
+  "recordedAt": "2026-12-03T20:53:23.020Z",
+  "commit": "435f70b",
   "baseUrl": "https://qa-latrack.adavance.com",
-  "durationMs": 69240,
+  "durationMs": 133000,
   "video": {
     "file": "demo.mp4",
     "poster": "poster.jpg",
     "narrated": true,
-    "bytes": 2908785,
-    "sha256": "acb78e304930cf16b7f3c054149343f9613180154ea63d9b014f1fc38788307e"
+    "bytes": 5745134,
+    "sha256": "8d9fbd99185c7c92efd0291ac1eaaece823dd719cf65b33f33a4c47b31768632"
   },
-  "usedFixtures": [],
+  "usedFixtures": [
+    "**/api/public/v1/brands/*/contests*"
+  ],
   "scenes": [
     {
+      "id": "app-antes",
+      "title": "La Brisa, hoy, en la app",
+      "proves": "La app del oyente lleva la identidad de la radio.",
+      "watch": "Hoy la app de La Brisa tiene su logo, sus colores ámbar y el fondo oscuro del tema.",
+      "startMs": 2,
+      "endMs": 16789
+    },
+    {
       "id": "nueva-marca",
-      "title": "Una marca nueva, con su app al lado",
-      "proves": "La identidad de la marca se carga con la vista previa de la app en vivo.",
+      "title": "Tu marca, con su app al lado",
+      "proves": "La identidad de la marca se edita con la vista previa de la app en vivo.",
       "watch": "El teléfono de la derecha toma el nombre y el lema mientras se escriben, antes de guardar.",
-      "startMs": 3,
-      "endMs": 14399
+      "startMs": 16789,
+      "endMs": 39615
     },
     {
       "id": "logo-colores",
-      "title": "Logo, colores y tema, en vivo",
-      "proves": "Logo, paleta y tema claro u oscuro se ven en la app antes de guardar.",
-      "watch": "La paleta tiñe el reproductor del teléfono; el tema claro cambia toda la app.",
-      "startMs": 14399,
-      "endMs": 28645
+      "title": "Logo, colores y fondo, en vivo",
+      "proves": "Logo, paleta y un color de fondo propio se ven en la app antes de guardar; el fondo elige solo el tema claro u oscuro.",
+      "watch": "La paleta tiñe el reproductor del teléfono; con el fondo crema toda la app pasa a tema claro y los textos se ajustan.",
+      "startMs": 39615,
+      "endMs": 65819
     },
     {
       "id": "redes",
-      "title": "Sus redes, y la marca queda creada",
+      "title": "Sus redes, y la identidad queda guardada",
       "proves": "Las redes de la marca se cargan una vez y aparecen en la app.",
-      "watch": "Cada red cargada suma su ícono en la app; al guardar se abre la página de la marca.",
-      "startMs": 28645,
-      "endMs": 41848
+      "watch": "Al guardar, la consola avisa que la app toma la identidad nueva en el próximo arranque.",
+      "startMs": 65819,
+      "endMs": 76607
     },
     {
       "id": "kit-reels",
       "title": "El kit para reels, igual para todo el equipo",
       "proves": "Un kit de marca para reels que los editores usan pero no pueden cambiar.",
       "watch": "La muestra \"Así se ven\" cambia con cada opción; solo un administrador puede guardar el kit.",
-      "startMs": 41848,
-      "endMs": 69240
+      "startMs": 76607,
+      "endMs": 106948
+    },
+    {
+      "id": "app-despues",
+      "title": "Y el oyente ya la ve en la app",
+      "proves": "Lo que se cambia en la consola le llega a la app del oyente sin publicar una versión nueva.",
+      "watch": "El mismo teléfono vuelve a abrir la app; ahora es Brisa Norte, con el logo, los colores vino y dorado y el fondo crema.",
+      "startMs": 106948,
+      "endMs": 133000
     }
   ]
 }

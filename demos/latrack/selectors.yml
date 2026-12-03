@@ -185,6 +185,12 @@ targets:
   kit-usuario:            '#socialHandle'
   kit-guardar:            'role=button[name="Guardar kit"]'
   kit-guardado:           'text=Kit de marca guardado. Los próximos reels ya lo usan.'
+  # marca since 3 Dec 2026: La Brisa's own brand is edited, with the new background colour (LATRACK-2)
+  marca-fondo:            '#backgroundColor-hex'
+  marca-fondo-propio:     'p:has-text("Fondo propio: el tema pasa a claro")'
+  # (marca-guardar-identidad / marca-identidad-guardada: see puesta-en-marcha)
+  # the listener app (web export on 127.0.0.1:8787), La Brisa after the change
+  app-home-brisa-norte:   '[data-testid="radio-switcher"][aria-label$="Brisa Norte"]:visible'
 
   # ── senales-streams (/stations) ───────────────────────────────────────────
   senales-lista:          'main a[href^="/stations/"]:has-text("La Brisa 101.1")'

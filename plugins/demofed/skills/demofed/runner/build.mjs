@@ -285,7 +285,11 @@ function findFlashEdges(video) {
   let m;
   while ((m = re.exec(out))) {
     const y = Number(m[2]);
-    if (y > 200 && prev < 50) edges.push(Number(m[1]) * 1000);
+    // Oscuro → blanco, o un salto grande hacia el blanco: sobre una app de tema
+    // claro (YAVG ~180) el flash (~235) no arranca de oscuro y se perdía; el
+    // tramo salía corrido con el flash en cámara. Los bordes de más los descarta
+    // matchFlashes por las distancias.
+    if (y > 200 && (prev < 50 || y - prev >= 40)) edges.push(Number(m[1]) * 1000);
     prev = y;
   }
   return edges;

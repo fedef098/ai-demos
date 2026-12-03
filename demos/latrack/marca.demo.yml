@@ -4,33 +4,49 @@ product: Latrack
 archetype: admin-panel
 title: Tu marca, y la app cambia al instante
 promise: >
-  La identidad de la radio —logo, colores, tema y redes— se arma en una pantalla
-  con el teléfono al lado, y el kit para reels deja a todo el equipo con el mismo estilo.
+  La identidad de la radio —nombre, logo, colores, color de fondo y redes— se cambia en
+  una pantalla con el teléfono al lado, y la app de los oyentes la toma sola; el kit
+  para reels deja a todo el equipo con el mismo estilo.
 
 intake:
   audience: dueños/gerentes de radio y el equipo de Adavance (efetrack)
   in:
-    - Una marca nueva con nombre, lema, logo, colores y tema, con la vista previa del teléfono
+    - "La app del oyente antes: La Brisa con su logo, sus colores y el fondo oscuro"
+    - Nombre, lema, logo y colores de la marca, con la vista previa del teléfono
+    - El color de fondo propio (efetrack LATRACK-2), que elige solo el tema claro u oscuro
     - Las redes de la marca
     - El kit para reels (estilo de subtítulos, tamaño, posición del logo, usuario en redes)
+    - "La app del oyente después: el mismo teléfono con el nombre, el logo, los colores y el fondo nuevos"
   out:
     - Fuentes propias del kit (subir archivos de fuentes no aporta en video)
     - La home de la marca (tiene su propio video)
     - Señales, programación y apps (tienen su propio video)
   environment: >
     QA (https://qa-latrack.adavance.com), empresa Demo Media con la cuenta
-    admin@demo.latrack.app. La marca que se crea se llama "Demo Brisa Norte" y el
-    seed la borra antes de cada corrida; nada más de Demo Media se toca. Sin mails.
-  approved_by: "Federico (dueño de producto), 2026-11-25: aprobó el estilo; videos por módulo autorizados sin revisión de guion"
+    admin@demo.latrack.app. Se edita la marca real La Brisa (pasa a llamarse "Brisa
+    Norte", con logo, colores y fondo crema nuevos) para que el cambio se vea en la
+    app. La app es el build web real (staging e6a704e, que ya trae el color de fondo)
+    apuntado a QA, servido en 127.0.0.1:8787. El seed guarda una copia de La Brisa
+    (marca y kit) antes de grabar y la restaura al terminar, verificando que quede
+    igual; borra también el logo subido y las líneas de auditoría. Sin mails.
+  approved_by: "Federico (dueño de producto), 2026-12-03: pidió regrabarla mostrando el cambio en la app y el color de fondo (efetrack LATRACK-1, LATRACK-2), sin revisión de guion"
 
 viewport: desktop
 locale: es-US
 timezone: America/Chicago
-narration: true
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
 pace: medium
 captions: false
 titleCard: false
-chapter: { position: top-left, top: 8 }
+chapter: { position: top-right, top: 48 }
+
+fixtures:
+  # Un concurso activo de La Brisa puede salir en un sheet al abrir la app y tapar la
+  # home; los concursos tienen su propio video. Es una lectura. (Además, una ruta en la
+  # página del teléfono apaga la caché HTTP del navegador: al volver a abrir la app
+  # trae la marca del servidor, como un teléfono que la abre más tarde.)
+  - route: "**/api/public/v1/brands/*/contests*"
+    body: ./fixtures/no-contests.json
 
 cast:
   - as: gerente
@@ -39,16 +55,37 @@ cast:
       Gerente de La Brisa (Demo Media): regional mexicana en Houston, Phoenix y
       Miami. Arma la app de la radio desde la consola, sin depender de nadie técnico.
     auth: { via: storageState, file: ./.auth/modulos-admin.json }
+  - as: oyente
+    name: Un oyente de La Brisa
+    label: "En el teléfono de un oyente · Houston"
+    device: iphone
+    timezone: America/Chicago
+    geolocation: { latitude: 29.76, longitude: -95.37 }
+    context: Escucha La Brisa en Houston todos los días.
 
 world:
   seed: ./seeds/marca.mjs
   assert:
-    - Demo Media tiene la marca La Brisa y ninguna "Demo Brisa Norte"
+    - La Brisa tiene su nombre, logo y colores de siempre, con el fondo oscuro del tema
+    - hay una copia de La Brisa en seeds/.state/ para restaurarla al terminar
 
 scenes:
+  - id: app-antes
+    title: "La Brisa, hoy, en la app"
+    proves: La app del oyente lleva la identidad de la radio.
+    covers: [marca, app-oyente]
+    watch: Hoy la app de La Brisa tiene su logo, sus colores ámbar y el fondo oscuro del tema.
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8787/r/la-brisa
+        awaits: app-home-la-brisa
+        say: Así ve hoy la app de La Brisa un oyente en Houston, con su logo y el fondo oscuro.
+      - highlight: app-home-la-brisa
+        say: Ana, la gerente, quiere renovar la imagen de la radio, y lo hace desde la consola.
+
   - id: nueva-marca
-    title: "Una marca nueva, con su app al lado"
-    proves: La identidad de la marca se carga con la vista previa de la app en vivo.
+    title: "Tu marca, con su app al lado"
+    proves: La identidad de la marca se edita con la vista previa de la app en vivo.
     covers: [marca]
     watch: El teléfono de la derecha toma el nombre y el lema mientras se escriben, antes de guardar.
     beats:
@@ -56,42 +93,47 @@ scenes:
         go: /brands
         awaits: marcas-lista
         say: Aquí viven tus marcas, cada una con su logo, sus colores y su app.
-      - click: marca-nueva
+      - click: marcas-lista
         awaits: marca-form
-      - type: { target: marca-nombre, text: "Demo Brisa Norte" }
-        say: Escribes el nombre y el lema, y el teléfono de al lado ya los muestra.
+        say: Abres La Brisa, y a la derecha tienes el teléfono con la app.
+      - type: { target: marca-nombre, text: "Brisa Norte" }
+        say: Cambias el nombre y el lema, y el teléfono de al lado ya los muestra.
       - type: { target: marca-slogan, text: "La regional del norte" }
+        say: La Brisa estrena nombre, Brisa Norte, y un lema nuevo.
 
   - id: logo-colores
-    title: "Logo, colores y tema, en vivo"
-    proves: Logo, paleta y tema claro u oscuro se ven en la app antes de guardar.
+    title: "Logo, colores y fondo, en vivo"
+    proves: Logo, paleta y un color de fondo propio se ven en la app antes de guardar; el fondo elige solo el tema claro u oscuro.
     covers: [marca]
-    watch: La paleta tiñe el reproductor del teléfono; el tema claro cambia toda la app.
+    watch: La paleta tiñe el reproductor del teléfono; con el fondo crema toda la app pasa a tema claro y los textos se ajustan.
     beats:
       - upload: { target: marca-logo, file: ./assets/demo-brisa-norte-logo.png }
         awaits: marca-logo-listo
-        say: Subes el logo, y así lo ven tus oyentes al abrir la app.
+        say: Subes el logo nuevo, y así lo ven tus oyentes al abrir la app.
       - click: marca-paleta-vino
         say: Eliges una combinación de colores y el reproductor se tiñe al instante.
-      - click: marca-tema-claro
-        say: ¿Tu radio es más de día? Pasas la app a tema claro con un toque.
+      - type: { target: marca-acento, text: "#B5701A" }
+        say: Y afinas el dorado del acento.
+      - type: { target: marca-fondo, text: "#FFF4E3" }
+        awaits: marca-fondo-propio
+        say: Ahora también puedes elegir el color de fondo de la app.
+      - highlight: marca-fondo-propio
+        say: Con un fondo crema, la app pasa sola a tema claro, y los textos se ajustan para leerse.
 
   - id: redes
-    title: "Sus redes, y la marca queda creada"
+    title: "Sus redes, y la identidad queda guardada"
     proves: Las redes de la marca se cargan una vez y aparecen en la app.
     covers: [marca]
-    watch: Cada red cargada suma su ícono en la app; al guardar se abre la página de la marca.
+    watch: Al guardar, la consola avisa que la app toma la identidad nueva en el próximo arranque.
     beats:
-      - type: { target: marca-instagram, text: "https://instagram.com/demobrisanorte" }
-        say: Pegas tus redes, y aparecen en la app para que te sigan.
-      - type: { target: marca-tiktok, text: "https://tiktok.com/@demobrisanorte" }
-      - click: marca-guardar
-        awaits: marca-creada
-        say: Guardas, y la marca queda lista para sumarle ciudades y su home.
+      - type: { target: marca-instagram, text: "https://instagram.com/brisanorte" }
+        say: Actualizas tus redes, y aparecen en la app para que te sigan.
+      - click: marca-guardar-identidad
+        awaits: marca-identidad-guardada
+        say: Guardas, y la consola te avisa que la app la toma en su próximo arranque.
 
   - id: kit-reels
     title: "El kit para reels, igual para todo el equipo"
-    objection: true
     proves: Un kit de marca para reels que los editores usan pero no pueden cambiar.
     covers: [kit-reels]
     watch: La muestra "Así se ven" cambia con cada opción; solo un administrador puede guardar el kit.
@@ -102,7 +144,26 @@ scenes:
         say: Eliges subtítulos grandes con contorno, y la muestra te enseña cómo quedan.
       - click: kit-grande
       - click: kit-logo-arriba-der
-      - type: { target: kit-usuario, text: "@demobrisanorte" }
+        say: El logo va arriba a la derecha…
+      - type: { target: kit-usuario, text: "@brisanorte" }
+        say: …y el usuario de la radio cierra cada reel.
       - click: kit-guardar
         awaits: kit-guardado
-        say: Tus editores hacen reels con este kit, pero no lo pueden cambiar.
+        say: Tus editores hacen reels con este kit, pero no lo pueden cambiar. ¿Y qué ve el oyente?
+
+  - id: app-despues
+    title: "Y el oyente ya la ve en la app"
+    objection: true
+    proves: Lo que se cambia en la consola le llega a la app del oyente sin publicar una versión nueva.
+    covers: [marca, app-oyente]
+    watch: El mismo teléfono vuelve a abrir la app; ahora es Brisa Norte, con el logo, los colores vino y dorado y el fondo crema.
+    hold: 2s
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8787/r/la-brisa
+        awaits: app-home-brisa-norte
+        say: El mismo teléfono abre la app, y la radio ya luce su imagen nueva, sin ir a la tienda.
+      - highlight: app-home-brisa-norte
+        say: El nombre, el logo, los colores, y el fondo crema que eligió Ana.
+      - highlight: app-hero-play
+        say: Lo cambió una vez en la consola, y le llegó a cada oyente.
