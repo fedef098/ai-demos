@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: landing-animada
+product: Latrack
+archetype: custom
+title: La landing de Latrack, ahora en movimiento
+titleCard: false
+promise: >
+  La landing pública deja de ser una página quieta: cada sección entra y se mueve como en el
+  prototipo del diseñador, sin cambiar de lugar nada, y queda quieta para quien pide menos
+  movimiento.
+
+intake:
+  audience: >
+    Federico y el equipo, revisando cómo quedó el trabajo del diseñador en la landing
+    (efetrack LATRACK-13, «Landing: animaciones del diseñador»).
+  in:
+    - El título de la portada palabra por palabra, la mano y el teléfono subiendo, las tarjetas de beneficios al final
+    - El contador «9 de cada 10» con los oyentes encendiéndose y el dial que se sintoniza solo
+    - El problema (wifi, reconexión, anuncio) y la tarjeta de la solución que se ilumina
+    - Los dos caminos entrando desde los costados, el día al aire con el teléfono cambiando de pantalla, la órbita de ciudades
+    - Las pestañas de la consola que pasan solas, el armado de «Cómo empezar» y el brillo de la tarjeta de precios
+    - Una pasada corta en el celular
+  out:
+    - Movimiento reducido (prefers-reduced-motion) en cámara; se nombra en la locución
+    - Preguntas frecuentes, formulario de demo y footer (el footer queda como estaba)
+    - Hovers de tarjetas y el menú móvil
+  environment: >
+    QA (https://qa-latrack.adavance.com), la landing pública en /, sin sesión, deploy de
+    staging con latrack 7793bd7. No se siembra ni se crea nada.
+  approved_by: "Federico (2026-12-03): pidió la demo de LATRACK-13 sin aprobar el guion antes"
+
+viewport: desktop
+locale: es-US
+timezone: America/Chicago
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: normal
+captions: false
+chapter: { position: top-right, top: 88 }
+
+cast:
+  - as: visitante
+    name: Dueño de una radio
+    context: Llega a la landing de Latrack desde la computadora.
+  - as: celular
+    name: Desde el celular
+    context: Abre la landing desde el celular.
+    device: iphone
+
+scenes:
+  - id: portada
+    title: "La portada entra palabra por palabra"
+    proves: El título entra palabra por palabra con desenfoque, la escena sube y las tarjetas llegan al final.
+    covers: [pagina-producto]
+    watch: La página se recarga para que la entrada de la portada se vea en cámara.
+    beats:
+      - as: visitante
+        go: /
+        awaits: anim-hero
+        say: Hasta ahora, la landing de Latrack era una página quieta.
+      - go: /
+        awaits: anim-hero
+        say: Ahora se mueve como el prototipo del diseñador. El título entra palabra por palabra…
+      - wait: 600ms
+        say: …la mano y el teléfono suben, y las tarjetas de beneficios llegan al final.
+
+  - id: audiencia
+    title: "9 de cada 10, y el dial sintonizando"
+    proves: El 9 cuenta desde cero, los oyentes se encienden de a uno y el dial cambia de formato solo.
+    covers: [pagina-producto]
+    watch: La mano y el teléfono se quedan atrás con el scroll (parallax).
+    beats:
+      - scroll: anim-audiencia
+        say: El nueve cuenta desde cero y los oyentes se encienden uno por uno.
+      - scroll: anim-dial
+        say: El dial se sintoniza solo y va pasando por los formatos de radio.
+
+  - id: problema
+    title: "El problema, en movimiento"
+    proves: El wifi parpadea, la app reconecta, el anuncio avanza y la solución se enciende al final.
+    covers: [pagina-producto]
+    watch: Las animaciones en bucle sólo corren mientras la sección está en pantalla.
+    beats:
+      - scroll: anim-problema
+        say: En el problema, el wifi parpadea, la app reconecta y el anuncio avanza.
+      - wait: 300ms
+        say: La flecha late y la tarjeta de la solución se ilumina al final.
+
+  - id: caminos
+    title: "Dos caminos y un día al aire"
+    watch: Los cuatro momentos del día pasan con el teléfono fijo al costado.
+    proves: Las tarjetas de los dos caminos entran desde los costados y el teléfono del día al aire cambia de pantalla con un fundido.
+    covers: [pagina-producto]
+    beats:
+      - scroll: anim-caminos
+        say: Los dos caminos entran desde los costados, con el ícono y las tiendas.
+      - scroll: anim-dia-1
+        say: En un día al aire, el teléfono cambia de pantalla a cada momento…
+      - scroll: anim-dia-3
+        say: …con un fundido corto, sin saltos.
+
+  - id: oyente-consola
+    title: "La órbita y la consola"
+    proves: Las ciudades giran alrededor de la señal y las pestañas de la consola avanzan solas.
+    covers: [pagina-producto]
+    watch: El recorrido de pestañas se corta para siempre si el visitante toca una.
+    beats:
+      - scroll: anim-orbita
+        say: Las ciudades orbitan alrededor de la señal de la radio.
+      - scroll: anim-consola
+        say: La consola pasa sola de una pestaña a la otra cada cinco segundos.
+      - say: Si el visitante toca una pestaña, el recorrido automático se detiene.
+
+  - id: empezar-precios
+    title: "Cómo empezar y precios"
+    watch: El armado corre una sola vez, cuando el bloque entra en pantalla.
+    proves: Cómo empezar se arma pieza por pieza hasta encender el teléfono, y la tarjeta destacada de precios brilla.
+    covers: [pagina-producto]
+    beats:
+      - scroll: anim-empezar
+        say: Cómo empezar se arma por partes, y al final el teléfono se enciende.
+        voice: «Cómo empezar» se arma por partes —stream, logo y programación— y al final el teléfono se enciende.
+      - scroll: anim-precios
+        say: En precios, la tarjeta destacada se ilumina después de entrar.
+
+  - id: celular
+    title: "En el celular"
+    objection: true
+    proves: En el teléfono la portada y las secciones entran igual, adaptadas a la pantalla.
+    covers: [pagina-producto]
+    watch: Nada cambia de lugar; con movimiento reducido la página aparece quieta y completa.
+    hold: 1500ms
+    beats:
+      - as: celular
+        go: ${DEMO_BASE_URL}/
+        awaits: anim-hero
+        say: En el celular pasa lo mismo, adaptado a la pantalla.
+      - scroll: anim-audiencia
+        say: Nada cambia de lugar, y con movimiento reducido la página queda quieta.

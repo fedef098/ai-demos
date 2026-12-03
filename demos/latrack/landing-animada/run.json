@@ -1,0 +1,76 @@
+{
+  "id": "landing-animada",
+  "title": "La landing de Latrack, ahora en movimiento",
+  "promise": "La landing pública deja de ser una página quieta: cada sección entra y se mueve como en el prototipo del diseñador, sin cambiar de lugar nada, y queda quieta para quien pide menos movimiento.\n",
+  "product": "Latrack",
+  "recordedAt": "2026-12-03T20:35:19.063Z",
+  "commit": "3681a4b",
+  "baseUrl": "https://qa-latrack.adavance.com",
+  "durationMs": 114440,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 6366535,
+    "sha256": "9296c4fb333b2c35cccb1269e5c73cd0f0de9735d3fa64c2dc1766a433d67431"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "portada",
+      "title": "La portada entra palabra por palabra",
+      "proves": "El título entra palabra por palabra con desenfoque, la escena sube y las tarjetas llegan al final.",
+      "watch": "La página se recarga para que la entrada de la portada se vea en cámara.",
+      "startMs": 3,
+      "endMs": 15875
+    },
+    {
+      "id": "audiencia",
+      "title": "9 de cada 10, y el dial sintonizando",
+      "proves": "El 9 cuenta desde cero, los oyentes se encienden de a uno y el dial cambia de formato solo.",
+      "watch": "La mano y el teléfono se quedan atrás con el scroll (parallax).",
+      "startMs": 15875,
+      "endMs": 29803
+    },
+    {
+      "id": "problema",
+      "title": "El problema, en movimiento",
+      "proves": "El wifi parpadea, la app reconecta, el anuncio avanza y la solución se enciende al final.",
+      "watch": "Las animaciones en bucle sólo corren mientras la sección está en pantalla.",
+      "startMs": 29803,
+      "endMs": 43088
+    },
+    {
+      "id": "caminos",
+      "title": "Dos caminos y un día al aire",
+      "proves": "Las tarjetas de los dos caminos entran desde los costados y el teléfono del día al aire cambia de pantalla con un fundido.",
+      "watch": "Los cuatro momentos del día pasan con el teléfono fijo al costado.",
+      "startMs": 43088,
+      "endMs": 62113
+    },
+    {
+      "id": "oyente-consola",
+      "title": "La órbita y la consola",
+      "proves": "Las ciudades giran alrededor de la señal y las pestañas de la consola avanzan solas.",
+      "watch": "El recorrido de pestañas se corta para siempre si el visitante toca una.",
+      "startMs": 62113,
+      "endMs": 81044
+    },
+    {
+      "id": "empezar-precios",
+      "title": "Cómo empezar y precios",
+      "proves": "Cómo empezar se arma pieza por pieza hasta encender el teléfono, y la tarjeta destacada de precios brilla.",
+      "watch": "El armado corre una sola vez, cuando el bloque entra en pantalla.",
+      "startMs": 81044,
+      "endMs": 97277
+    },
+    {
+      "id": "celular",
+      "title": "En el celular",
+      "proves": "En el teléfono la portada y las secciones entran igual, adaptadas a la pantalla.",
+      "watch": "Nada cambia de lugar; con movimiento reducido la página aparece quieta y completa.",
+      "startMs": 97277,
+      "endMs": 114440
+    }
+  ]
+}

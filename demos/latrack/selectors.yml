@@ -628,3 +628,16 @@ targets:
   app-sheet-resultados:   '[data-testid="contest-sheet"] [data-testid="poll-result-1"][aria-label*="Tu voto"]'
   app-sheet-cerrar-resultados: '[data-testid="contest-sheet-close"]'
   app-bloque-encuesta:    '[data-testid="poll-block"]:has([data-testid="poll-result-1"][aria-label*="Tu voto"])'
+
+  # ── landing-animada (/, the animated landing since latrack 7793bd7) ───────
+  anim-hero:              'h1#hero-title'
+  anim-audiencia:         'ul[aria-label="Nueve de cada diez oyentes"]:visible'
+  anim-dial:              'ul[aria-label="Estilos de radio"]:visible'
+  anim-problema:          'section#como-funciona [data-loop]:visible'
+  anim-caminos:           'section:has(#caminos-title) article:visible >> nth=0'
+  anim-dia-1:             'section:has(#dia-title) span[data-reveal="blur"]:visible >> nth=0'
+  anim-dia-3:             'section:has(#dia-title) span[data-reveal="blur"]:visible >> nth=2'
+  anim-orbita:            'section#funciones [data-loop]:visible'
+  anim-consola:           '#console-panel'
+  anim-empezar:           'section:has(#empezar-title) [data-reveal="seq"]'
+  anim-precios:           'section#precios article:visible >> nth=0'
