@@ -13,26 +13,36 @@ intake:
     - La grilla semanal de La Brisa 101.1 Houston con la hora local
     - Un programa nuevo con locutores y su horario de fin de semana
     - Copiar la grilla a otra señal en otra zona horaria
+    - "El cambio en la app del oyente: el sábado antes (arranca a las 10) y después (arranca a las 7 con el programa nuevo)"
   out:
     - Fotos y descripción del programa
     - Editar o quitar horarios
-    - La programación en la app del oyente (está en el video de puesta en marcha)
   environment: >
     QA (https://qa-latrack.adavance.com), empresa Demo Media con la cuenta
-    admin@demo.latrack.app. Se crea el programa "Demo Sábado Ranchero" (sus horarios
+    admin@demo.latrack.app. La app es el build web real (staging e6a704e) apuntado a QA,
+    servido en 127.0.0.1:8787; se mira el sábado porque el programa sale los fines de
+    semana. Se crea el programa "Demo Sábado Ranchero" (sus horarios
     en Houston se borran con él) y la grilla se copia a "Demo La Brisa 1310 Los
     Ángeles", una señal vacía que crea el seed. El seed borra ambos antes de cada
     corrida y al terminar; la grilla propia de Houston no cambia. Sin mails.
-  approved_by: "Federico (dueño de producto), 2026-11-25: aprobó el estilo; videos por módulo autorizados sin revisión de guion"
+  approved_by: "Federico (dueño de producto), 2026-12-03: pidió regrabarla mostrando el cambio en la app (efetrack LATRACK-1), sin revisión de guion"
 
 viewport: desktop
 locale: es-US
 timezone: America/Chicago
-narration: true
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
 pace: medium
 captions: false
 titleCard: false
-chapter: { position: top-left, top: 8 }
+chapter: { position: top-right, top: 48 }
+
+fixtures:
+  # Un concurso activo de La Brisa puede salir en un sheet al abrir la app y tapar las
+  # pestañas; los concursos tienen su propio video. Es una lectura. (Además, una ruta en
+  # la página del teléfono apaga la caché HTTP del navegador: al volver a abrir la app
+  # trae la grilla del servidor, como un teléfono que la abre más tarde.)
+  - route: "**/api/public/v1/brands/*/contests*"
+    body: ./fixtures/no-contests.json
 
 cast:
   - as: gerente
@@ -41,6 +51,13 @@ cast:
       Gerente de La Brisa (Demo Media): regional mexicana en Houston, Phoenix y
       Miami. Arma la app de la radio desde la consola, sin depender de nadie técnico.
     auth: { via: storageState, file: ./.auth/modulos-admin.json }
+  - as: oyente
+    name: Un oyente de La Brisa
+    label: "En el teléfono de un oyente · Houston"
+    device: iphone
+    timezone: America/Chicago
+    geolocation: { latitude: 29.76, longitude: -95.37 }
+    context: Escucha La Brisa en Houston los fines de semana.
 
 world:
   seed: ./seeds/programacion.mjs
@@ -49,6 +66,25 @@ world:
     - existe "Demo La Brisa 1310 Los Ángeles" sin grilla, en hora del Pacífico
 
 scenes:
+  - id: app-antes
+    title: "El sábado de La Brisa, en la app"
+    proves: La app del oyente muestra la grilla de su ciudad, día por día.
+    covers: [programacion, app-oyente]
+    watch: Hoy en la app, el sábado de Houston arranca a las 10:00 con el bailable; de 06:00 a 10:00 no hay programa.
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8787/r/la-brisa
+        awaits: app-home-la-brisa
+        say: Así ve la app de La Brisa un oyente en Houston.
+      - click: app-tab-programas-v
+        awaits: app-dia-sabado
+        say: En la programación, el sábado…
+      - click: app-dia-sabado
+        awaits: app-sabado-bailable
+        say: …arranca recién a las diez, con el bailable. Hasta esa hora, no hay programa.
+      - highlight: app-sabado-bailable
+        say: Ana, la gerente, quiere llenar esa mañana, y lo hace desde la consola de Latrack.
+
   - id: grilla
     title: "La semana de La Brisa, en la hora de Houston"
     proves: Grilla semanal por señal, en la hora local de la ciudad.
@@ -73,8 +109,10 @@ scenes:
         say: Cargas un programa nuevo con sus locutores, una sola vez para toda la marca.
       - type: { target: show-nombre, text: "Demo Sábado Ranchero" }
       - type: { target: show-locutores, text: "Karla Ibarra, DJ Toño" }
+        say: El Sábado Ranchero, con Karla Ibarra y DJ Toño.
       - click: show-crear
         awaits: show-demo-creado
+        say: Queda en los programas de La Brisa, listo para cualquier ciudad.
 
   - id: horario
     title: "Al aire los fines de semana"
@@ -84,11 +122,13 @@ scenes:
     beats:
       - click: agregar-horario
         awaits: slot-form
+        say: Ahora le buscas su lugar en la semana de Houston.
       - select: { target: slot-programa, value: "Demo Sábado Ranchero" }
       - click: slot-fin-de-semana
         say: Lo ubicas sábados y domingos, de siete a diez, justo antes del bailable.
       - type: { target: slot-inicio, text: "07:00" }
       - type: { target: slot-fin, text: "10:00" }
+        say: Si se cruzara con otro programa, la consola te avisaría.
       - click: slot-guardar-2-dias
         awaits: slot-demo-en-grilla
       - scroll: slot-demo-en-grilla
@@ -111,4 +151,24 @@ scenes:
         say: Cada programa queda a la misma hora local. El de las seis, a las seis en cada ciudad.
       - select: { target: selector-senal, value: "Demo La Brisa 1310 Los Ángeles" }
         awaits: grilla-los-angeles
-        say: Y la grilla de Los Ángeles ya corre en su propia hora.
+        say: Y la grilla de Los Ángeles ya corre en su propia hora. ¿Y qué ve el oyente?
+
+  - id: app-despues
+    title: "Y el oyente ya lo ve en la app"
+    objection: true
+    proves: Lo que se carga en la consola le llega a la app del oyente sin publicar una versión nueva.
+    covers: [programacion, app-oyente]
+    watch: El mismo teléfono vuelve a abrir la app; el sábado ahora arranca a las 07:00 con el programa nuevo y sus locutores, antes del bailable.
+    hold: 2s
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8787/r/la-brisa
+        awaits: app-home-la-brisa
+        say: Y en la app de la radio ya aparece el cambio, sin pasar por la tienda.
+      - click: app-tab-programas-v
+        awaits: app-dia-sabado
+      - click: app-dia-sabado
+        awaits: app-sabado-ranchero
+        say: El sábado ahora arranca a las siete, con el Sábado Ranchero y sus locutores.
+      - highlight: app-sabado-ranchero
+        say: Lo cargaste una vez en la consola, y le llegó a cada oyente.

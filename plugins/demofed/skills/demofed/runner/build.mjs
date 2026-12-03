@@ -221,11 +221,12 @@ function devicePlan(tl, toOut) {
     return null;
   }
   const { x, y, w, h } = ph.screen;
+  const sync = matchFlashes(flashes, ph.segments.map((s) => s.flashAt));
   const parts = [];
   let last = "0:v";
   ph.segments.forEach((seg, i) => {
-    const from = (flashes[i] + (seg.start - seg.flashAt)) / 1000;
-    const to = (flashes[i] + (seg.end - seg.flashAt)) / 1000;
+    const from = (sync[i] + (seg.start - seg.flashAt)) / 1000;
+    const to = (sync[i] + (seg.end - seg.flashAt)) / 1000;
     const at = toOut(seg.start) / 1000;
     const until = toOut(seg.end) / 1000;
     parts.push(
@@ -239,6 +240,29 @@ function devicePlan(tl, toOut) {
     count: ph.segments.length,
     args: ["-i", ph.webm, "-filter_complex", parts.join(";"), "-map", `[${last}]`],
   };
+}
+
+/**
+ * Qué borde blanco del webm es el flash de cada tramo. No siempre el i-ésimo: volver
+ * al teléfono con un `go` recarga la app, y el cuadro blanco de la página nueva
+ * (oscuro → blanco) también es un borde. Tomándolo por flash, el segundo tramo salía
+ * corrido: se veía la app cargando y después el flash de verdad, en blanco, en cámara.
+ * Los dos relojes corren a la par, así que los flashes reales guardan entre sí las
+ * mismas distancias que sus `flashAt`: se elige el ancla que mejor las reproduce y,
+ * para cada tramo, el borde más cercano a su predicción. Sin bordes de más da lo
+ * mismo que antes (flashes[i]).
+ */
+function matchFlashes(edges, flashAts) {
+  if (edges.length === flashAts.length) return edges;
+  const nearest = (t) => edges.reduce((b, e) => (Math.abs(e - t) < Math.abs(b - t) ? e : b), edges[0]);
+  let best = null;
+  for (const anchor of edges) {
+    const picks = flashAts.map((f) => nearest(anchor + (f - flashAts[0])));
+    const err = picks.reduce((s, p, i) => s + Math.abs(p - (anchor + (flashAts[i] - flashAts[0]))), 0);
+    if (!best || err < best.err) best = { err, picks };
+  }
+  console.warn(`  · ${edges.length} bordes blancos en el teléfono para ${flashAts.length} flash(es); sincronizado por distancias (error ${Math.round(best.err)} ms).`);
+  return best.picks;
 }
 
 /** Los instantes (ms) en que el video pasa de oscuro a blanco de un cuadro al

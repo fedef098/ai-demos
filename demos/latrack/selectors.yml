@@ -210,6 +210,11 @@ targets:
   slot-demo-en-grilla:    'button[aria-label^="Demo Sábado Ranchero, Sábado"]'
   copia-nota-zona:        'dialog[open] p:has-text("zonas horarias distintas")'
   grilla-los-angeles:     'p:has-text("Ahora son las"):has-text("Los Ángeles")'
+  # the listener app (web export on 127.0.0.1:8787): Saturday's schedule, before and after
+  app-tab-programas-v:    '[data-testid="tab-programas"]:visible'
+  app-dia-sabado:         '[data-testid="schedule-day-6"]:visible'
+  app-sabado-bailable:    '[data-testid="schedule-slot"]:visible:has-text("Fin de Semana Bailable")'
+  app-sabado-ranchero:    '[data-testid="schedule-slot"]:visible:has-text("Demo Sábado Ranchero")'
 
   # ── home-app (/brands/<La Brisa>/home) ────────────────────────────────────
   home-bloques:           'section[aria-label="Bloques"]'

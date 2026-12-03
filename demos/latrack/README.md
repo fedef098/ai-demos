@@ -103,6 +103,12 @@ Everything a video creates is named "Demo …" and only that is touched:
 | marca | brand "Demo Brisa Norte" (on camera) | deletes it, its logo Asset and audit lines |
 | senales-streams | station "Demo La Brisa 1310 Dallas" (on camera); Houston is read only | deletes it |
 | programacion | show "Demo Sábado Ranchero" (slots in Houston's weekend gap) and an empty "Demo La Brisa 1310 Los Ángeles" (seeded) | deletes both; Houston's own grid never changes |
+
+`programacion` (re-recorded 3 Dec 2026, efetrack LATRACK-1, ElevenLabs voice) opens and closes on
+the listener app (web export of staging e6a704e on 127.0.0.1:8787): Saturday in Houston before (starts
+at 10:00) and after (07:00 "Demo Sábado Ranchero"). The demo day is a weekday, so the phone looks at
+Saturday's chip. The contests fixture keeps the sheet out and, being a route, turns the phone's HTTP
+cache off, so reopening the app fetches the new grid (the schedule is `max-age=120`).
 | home-app | edits La Brisa's real home (a "Demo · …" block, publish, restore) | snapshots La Brisa's home in `seeds/.state/` and restores it |
 | apps-tiendas | app "Demo Brisa Norte", seeded half done; ad rules changed only there | deletes and recreates it |
 

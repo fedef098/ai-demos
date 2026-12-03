@@ -76,7 +76,9 @@ export async function adminSession(file) {
   }
   const { chromium } = await import("playwright");
   const { email, password } = adminCreds();
-  const browser = await chromium.launch();
+  // Same browser as the engine (google-chrome): the bundled headless shell of this
+  // playwright version isn't installed on the VPS.
+  const browser = await chromium.launch(process.env.DEMO_BROWSER === "chromium" ? {} : { channel: "chrome" });
   try {
     const ctx = await browser.newContext({ locale: "es-US" });
     const page = await ctx.newPage();

@@ -3,50 +3,68 @@
   "title": "La programación, una vez, en la hora de cada ciudad",
   "promise": "Los programas se cargan una vez con sus locutores, se ubican en la grilla semanal y se copian a otra ciudad respetando su hora local.\n",
   "product": "Latrack",
-  "recordedAt": "2026-11-25T17:10:33.954Z",
-  "commit": "982bf3d",
+  "recordedAt": "2026-12-03T17:35:41.285Z",
+  "commit": "f9379c0",
   "baseUrl": "https://qa-latrack.adavance.com",
-  "durationMs": 63320,
+  "durationMs": 130480,
   "video": {
     "file": "demo.mp4",
     "poster": "poster.jpg",
     "narrated": true,
-    "bytes": 2860769,
-    "sha256": "a7a758e48a7197e4c15ef177c3fe21c91a86a4939a8568087e45ace06dd2d1dc"
+    "bytes": 5584752,
+    "sha256": "15e77b265b5fa242a8ad7c208fd44470caf5927cf6e244ea42320ce995d46d27"
   },
-  "usedFixtures": [],
+  "usedFixtures": [
+    "**/api/public/v1/brands/*/contests*"
+  ],
   "scenes": [
+    {
+      "id": "app-antes",
+      "title": "El sábado de La Brisa, en la app",
+      "proves": "La app del oyente muestra la grilla de su ciudad, día por día.",
+      "watch": "Hoy en la app, el sábado de Houston arranca a las 10:00 con el bailable; de 06:00 a 10:00 no hay programa.",
+      "startMs": 8,
+      "endMs": 23513
+    },
     {
       "id": "grilla",
       "title": "La semana de La Brisa, en la hora de Houston",
       "proves": "Grilla semanal por señal, en la hora local de la ciudad.",
       "watch": "La línea \"Ahora son las…\" usa la hora de Houston; la app calcula qué está al aire con esa hora.",
-      "startMs": 11,
-      "endMs": 11400
+      "startMs": 23513,
+      "endMs": 40619
     },
     {
       "id": "programa",
       "title": "Un programa nuevo, con sus locutores",
       "proves": "Programas con locutores, cargados una vez para todas las señales de la marca.",
       "watch": "El programa es de la marca, no de una señal; se puede usar en la grilla de cualquier ciudad de La Brisa.",
-      "startMs": 11400,
-      "endMs": 24464
+      "startMs": 40619,
+      "endMs": 59044
     },
     {
       "id": "horario",
       "title": "Al aire los fines de semana",
       "proves": "Un horario que se repite varios días se carga de una vez.",
       "watch": "Fin de semana carga sábado y domingo juntos; la consola avisaría si se cruzara con otro programa.",
-      "startMs": 24464,
-      "endMs": 43927
+      "startMs": 59044,
+      "endMs": 84238
     },
     {
       "id": "copiar",
       "title": "La misma grilla en otra ciudad, en su hora",
       "proves": "La grilla se copia a otra señal en otra zona horaria y mantiene la hora local.",
       "watch": "Los Ángeles está dos horas detrás de Houston; el programa de las 06:00 queda a las 06:00 en cada ciudad.",
-      "startMs": 43927,
-      "endMs": 63320
+      "startMs": 84238,
+      "endMs": 104850
+    },
+    {
+      "id": "app-despues",
+      "title": "Y el oyente ya lo ve en la app",
+      "proves": "Lo que se carga en la consola le llega a la app del oyente sin publicar una versión nueva.",
+      "watch": "El mismo teléfono vuelve a abrir la app; el sábado ahora arranca a las 07:00 con el programa nuevo y sus locutores, antes del bailable.",
+      "startMs": 104850,
+      "endMs": 130480
     }
   ]
 }
