@@ -17,6 +17,7 @@ intake:
     - Nombre visible, ciudad (Houston), enlace con UTM, días y la protección del oyente
     - El spot del pre-roll y el banner con el logo, hecho con plantilla para todas las ubicaciones
     - La vista previa en el teléfono por ubicación, y guardar
+    - "La app del oyente: la home de La Brisa en Houston sin anunciante, y después con el banner de la taquería"
   out:
     - El reporte del sponsor (tiene su propio video)
     - Peso, prioridad, tope por oyente y meta de impresiones
@@ -24,29 +25,63 @@ intake:
   environment: >
     QA (https://qa-latrack.adavance.com), Demo Media / La Brisa, admin de demo. El seed
     borra los sponsors "Demo Taquería…" de corridas anteriores. El spot (voz sintética) es
-    ficticio, como el logo de la taquería (assets/).
-  approved_by: "Federico (dueño de producto), 2026-11-25: aprobó el estilo; videos por módulo autorizados sin revisión de guion"
+    ficticio, como el logo de la taquería (assets/). La app es el build web real (staging
+    e6a704e) apuntado a QA, servido en 127.0.0.1:8787. Para que el banner tenga dónde
+    salir, el seed suma un espacio de sponsor debajo del en vivo en la home publicada de
+    La Brisa y pausa el banner de demo "Taquería El Güero · 2x1 martes" (si no, la
+    rotación podría mostrar ese); guarda una copia y los restaura al terminar,
+    verificando. La campaña sale los jueves: se graba un jueves (el seed lo exige).
+  approved_by: "Federico (dueño de producto), 2026-12-03: pidió mostrar la campaña en la app del oyente (patrón de efetrack LATRACK-1), sin revisión de guion"
 
 viewport: desktop
 locale: es-US
 timezone: America/Chicago
-narration: true
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
 pace: medium
 captions: false
 chapter: { position: top-right, top: 48 }
+
+fixtures:
+  # Un concurso activo de La Brisa puede salir en un sheet al abrir la app y tapar la
+  # home; los concursos tienen su propio video. Es una lectura. (Además, una ruta en la
+  # página del teléfono apaga la caché HTTP del navegador: al volver a abrir la app
+  # trae los sponsors del servidor, como un teléfono que la abre más tarde.)
+  - route: "**/api/public/v1/brands/*/contests*"
+    body: ./fixtures/no-contests.json
 
 cast:
   - as: ventas
     name: Ana Morales
     context: Vende la publicidad de La Brisa en Houston. Acaba de cerrar una campaña con la Taquería El Güero.
     auth: { via: storageState, file: ./seeds/.state/admin-session.json }
+  - as: oyente
+    name: Un oyente de La Brisa
+    label: "En el teléfono de un oyente · Houston"
+    device: iphone
+    timezone: America/Chicago
+    geolocation: { latitude: 29.76, longitude: -95.37 }
+    context: Escucha La Brisa en Houston, y almuerza cerca de la taquería.
 
 world:
   seed: ./seeds/sponsors.mjs
   assert:
     - no hay sponsors "Demo …" en Demo Media
+    - la home publicada de La Brisa tiene un espacio de sponsor vacío debajo del en vivo
 
 scenes:
+  - id: app-antes
+    title: "La home de La Brisa, hoy"
+    proves: La app del oyente tiene un espacio para el anunciante en la home.
+    covers: [sponsors, app-oyente]
+    watch: Hoy, debajo del en vivo, la home de La Brisa en Houston no muestra ningún anunciante.
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8787/r/la-brisa
+        awaits: app-home-la-brisa
+        say: Así ve hoy la app de La Brisa un oyente en Houston.
+      - highlight: app-hero-play
+        say: Debajo del en vivo todavía no sale ningún anunciante.
+
   - id: ubicaciones
     title: "Dónde sale el anunciante"
     proves: Ubicaciones de la campaña en la app, combinables en una sola campaña.
@@ -56,7 +91,7 @@ scenes:
       - as: ventas
         go: /sponsors/new
         awaits: sponsor-form
-        say: Ana le vendió una campaña a la Taquería El Güero y la carga en un solo formulario.
+        say: Ana le vendió una campaña a la Taquería El Güero, y la carga en un solo formulario.
       - click: sponsor-acompanante
         awaits: sponsor-preroll-on
         say: "Elige dónde sale: el banner en la home, y un pre-roll con su imagen acompañante."
@@ -64,12 +99,13 @@ scenes:
         say: Y su marca en el reproductor mientras está al aire El Despertador.
 
   - id: anunciante
-    title: "Sólo en Houston, y los martes"
+    title: "Sólo en Houston, y los jueves"
     proves: Nombre que ven los oyentes, ciudades, enlace con UTM, programa y días.
     covers: [sponsors]
     watch: El enlace suma las UTM solo, para que el anunciante vea las visitas en su analítica.
     beats:
       - type: { target: sponsor-nombre, text: "Demo Taquería El Güero" }
+        say: Primero, el nombre de la campaña, para la radio.
       - type: { target: sponsor-visible, text: "Taquería El Güero" }
         say: Los oyentes ven el nombre del negocio, no el de la campaña.
       - click: sponsor-houston
@@ -77,8 +113,8 @@ scenes:
         awaits: sponsor-utm
         say: Sale sólo en Houston, y cada toque lleva a su web con las UTM puestas.
       - click: sponsor-despertador
-      - click: sponsor-martes
-        say: Presenta El Despertador, y sale los martes, el día del dos por uno.
+      - click: sponsor-jueves
+        say: Presenta El Despertador, y sale los jueves, el día del dos por uno.
 
   - id: oyente
     title: "El oyente nunca queda saturado"
@@ -105,12 +141,14 @@ scenes:
         awaits: builder
         say: Y como la taquería no tiene banner, lo arma con una plantilla.
       - click: builder-oferta
-      - type: { target: builder-titulo, text: "2x1 en tacos los martes" }
+        say: Elige la plantilla de oferta, y escribe el título y el botón.
+      - type: { target: builder-titulo, text: "2x1 en tacos los jueves" }
       - type: { target: builder-boton, text: "Ver menú" }
+        say: El botón lleva a su menú, con un toque.
       - upload: { target: builder-logo, file: ./assets/taqueria-el-guero-logo.png }
         awaits: builder-logo-listo
         wait: 2s
-        say: Plantilla de oferta, título, botón y el logo de la taquería.
+        say: Suma el logo de la taquería, y el diseño ya está.
       - click: builder-generar
         awaits: sponsor-banner-hecho
         say: Lo genera al tamaño de cada ubicación, en un clic.
@@ -125,8 +163,9 @@ scenes:
         awaits: sponsor-vista-activa
         say: Al costado, el teléfono muestra cómo sale el banner en la home.
       - click: sponsor-vista-preroll
+        say: Pasa al pre-roll…
       - scroll: sponsor-vista-nota
-        say: El acompañante, que se ve mientras suena el pre-roll…
+        say: …con el acompañante, que se ve mientras suena…
       - click: sponsor-vista-presenta
         say: …y su marca junto a El Despertador mientras está al aire.
 
@@ -135,8 +174,22 @@ scenes:
     proves: La campaña queda activa y la app la toma sin publicar una versión nueva.
     watch: La lista de sponsors la muestra al aire en la app, con sus ubicaciones.
     covers: [sponsors]
-    hold: 2s
     beats:
       - click: sponsor-crear
         awaits: sponsor-creado
-        say: Guarda, y la campaña entra en la app en el próximo arranque.
+        say: Guarda, y la campaña entra en la app en el próximo arranque. ¿Y qué ve el oyente?
+
+  - id: app-despues
+    title: "Y el oyente ya la ve en la app"
+    objection: true
+    proves: La campaña guardada en la consola sale en la app del oyente sin publicar una versión nueva.
+    covers: [sponsors, app-oyente]
+    watch: El mismo teléfono vuelve a abrir la app; debajo del en vivo está el banner de la taquería, marcado como patrocinado.
+    hold: 2s
+    beats:
+      - as: oyente
+        go: http://127.0.0.1:8787/r/la-brisa
+        awaits: app-banner-guero-listo
+        say: El mismo teléfono abre la app, y el banner de la taquería ya está en la home.
+      - highlight: app-banner-guero-listo
+        say: Es jueves en Houston, así que sale. Un toque, y el oyente llega a su web.

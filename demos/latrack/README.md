@@ -100,17 +100,35 @@ Everything a video creates is named "Demo …" and only that is touched:
 
 | Demo | Creates / changes | Seed resets |
 |---|---|---|
-| marca | brand "Demo Brisa Norte" (on camera) | deletes it, its logo Asset and audit lines |
+| marca | edits La Brisa's real brand on camera: name "Brisa Norte", slogan, logo, colours, background #FFF4E3, Instagram, reel kit | snapshots La Brisa's Brand and BrandKit rows in `seeds/.state/` and restores them (also the uploaded logo Asset and the audit lines); `--cleanup` verifies every column is back |
 | senales-streams | station "Demo La Brisa 1310 Dallas" (on camera); Houston is read only | deletes it |
 | programacion | show "Demo Sábado Ranchero" (slots in Houston's weekend gap) and an empty "Demo La Brisa 1310 Los Ángeles" (seeded) | deletes both; Houston's own grid never changes |
+| home-app | edits La Brisa's real home (a "Demo · …" block, publish, restore) | snapshots La Brisa's home in `seeds/.state/` and restores it |
+| apps-tiendas | app "Demo Brisa Norte", seeded half done; ad rules changed only there | deletes and recreates it |
 
 `programacion` (re-recorded 3 Dec 2026, efetrack LATRACK-1, ElevenLabs voice) opens and closes on
 the listener app (web export of staging e6a704e on 127.0.0.1:8787): Saturday in Houston before (starts
 at 10:00) and after (07:00 "Demo Sábado Ranchero"). The demo day is a weekday, so the phone looks at
 Saturday's chip. The contests fixture keeps the sheet out and, being a route, turns the phone's HTTP
 cache off, so reopening the app fetches the new grid (the schedule is `max-age=120`).
-| home-app | edits La Brisa's real home (a "Demo · …" block, publish, restore) | snapshots La Brisa's home in `seeds/.state/` and restores it |
-| apps-tiendas | app "Demo Brisa Norte", seeded half done; ad rules changed only there | deletes and recreates it |
+
+`marca` (re-recorded 3 Dec 2026, efetrack LATRACK-1 and LATRACK-2, ElevenLabs voice) opens and closes
+on the same listener app: La Brisa as it is (dark theme) and, after the console scenes, "Brisa Norte"
+with the new logo, wine/gold colours and the cream background (the app turns light by itself). The
+console edits La Brisa itself, not a new brand, because the phone opens `/r/la-brisa`; the public slug
+does not change with the name.
+
+`sponsors` (re-recorded 3 Dec 2026, ElevenLabs voice) also opens and closes on the listener app: the
+home with no advertiser, then the new campaign's banner under the hero. Two things make that true on
+QA, both snapshotted in `seeds/.state/sponsors-snapshot.json` and restored (and verified) by
+`--cleanup`: La Brisa's published home gets a "sponsor" block under the hero (a home banner needs a
+sponsor block to show at all), and the demo banner "Taquería El Güero · 2x1 martes" is paused so the
+rotation can only pick the new one. The campaign is set to Thursdays on camera and the seed refuses to
+run on another day in Houston (`DEMO_ANY_DAY=1` for a `--check`); to record another day, change the
+chip, the banner text and the narration. It was recorded against the QA Railway origin
+(`DEMO_BASE_URL=https://web-staging-52227612.up.railway.app`): through Cloudflare `/sponsors/new`
+took 30+ s to load from the VPS that afternoon and the first clicks landed before hydration. The
+phone waits for the banner's image (`app-banner-guero-listo`), not just its slot.
 
 Every seed also takes `--cleanup` (remove only, or restore La Brisa's home).
 Run it right after recording, inside the same lock, so the Demo items never sit

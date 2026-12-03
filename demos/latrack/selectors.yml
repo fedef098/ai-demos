@@ -278,6 +278,10 @@ targets:
   sponsor-utm:            'p:has-text("Le sumamos las UTM")'
   sponsor-despertador:    'fieldset:has(legend:has-text("Programas")) button:has-text("El Despertador")'
   sponsor-martes:         'fieldset:has(legend:has-text("Días y horas")) button:text-is("Mar")'
+  sponsor-jueves:         'fieldset:has(legend:has-text("Días y horas")) button:text-is("Jue")'
+  # the listener app (web export on 127.0.0.1:8787): the campaign's banner under the hero
+  # ...with its image loaded: Cover drops its gradient placeholder once the <img> fires onLoad
+  app-banner-guero-listo: '[aria-label="Patrocinado: Taquería El Güero"]:visible:not(:has([style*="linear-gradient"]))'
   sponsor-topes:          'p:has-text("siempre se respetan")'
   sponsor-audio:          'div:has(> input[name="prerollUrl"]) > input[type="file"]'
   sponsor-audio-listo:    'audio[controls]'
