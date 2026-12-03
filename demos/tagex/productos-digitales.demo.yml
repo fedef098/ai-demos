@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+# Runs against the PREVIEW (https://tagex-preview.clawdio.adavance.com), not
+# staging: TAGEX-8 is not on staging yet. See README.md.
+id: productos-digitales
+product: Tagex
+archetype: custom
+title: Un QR en el show, un descuento numerado para cada persona
+titleCard: false
+promise: >
+  Un producto digital ya no es un código compartido que se reparte sin control: cada
+  persona que deja su email se lleva su propia unidad numerada, el cupo se respeta solo,
+  y la marca ve quién tiene cada una y su historial.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-03, card TAGEX-8): demo de producto de los productos
+    digitales, contada por resultados y sin jerga, para marcas y agencias que hacen
+    activaciones en eventos. La historia es de La Segunda (descuento L2 Arena en un show).
+  in:
+    - Un solo catálogo con productos físicos y digitales (el filtro por tipo)
+    - El paso Entrega del wizard, que aparece solo en un producto digital, con Cupón preseleccionado, y el cupo
+    - La persona escanea el QR proyectado, deja su email y se lleva "Unidad #0012 de 500"
+    - El mismo email no se lleva una segunda unidad
+    - La columna de unidades en Productos y el panel con cada unidad y su historial
+    - Una mención corta de los otros métodos (código de una lista, archivo, link, acceso personal)
+  out:
+    - La transferencia de una unidad a otra persona (Federico la dejó fuera de esta demo)
+    - "El agotado en vivo (se cuenta, no se recorre: habría que gastar 500 unidades)"
+    - La importación de códigos por CSV y la subida del archivo
+    - Textos del panel en español (el espacio de la demo usa el pack genérico en inglés)
+  environment: >
+    Preview de Tagex (https://tagex-preview.clawdio.adavance.com, k3s namespace
+    tagex-preview), porque TAGEX-8 todavía no está en staging. El seed crea de cero el
+    espacio ficticio «La Segunda (demo)» con Lucía Benítez (admin, marketing), dos
+    productos físicos, el cupón L2ARENA20, el producto digital «Descuento L2 Arena» con
+    cupo 500 y 11 unidades ya entregadas (para que la de Martina sea la #0012), y la
+    experiencia «L2 Arena · Show» publicada con el bloque de producto digital y su QR.
+    Alias +test de federicofiorottowork.
+  approved_by: "Federico (dueño de producto), 2026-12-03: aprobó el guion de productos digitales"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucia
+    name: Lucía Benítez
+    context: Marketing de La Segunda. Arma la activación del show en L2 Arena.
+    auth: { via: storageState, file: ./seeds/.state/lucia.json }
+  - as: martina
+    name: Martina
+    label: "Martina · en el show de L2 Arena"
+    device: iphone
+    context: Está en el show. Entre canción y canción, en la pantalla aparece un QR.
+    auth: { via: none }
+  - as: otro
+    name: Otro teléfono
+    label: "Otro teléfono · mismo email"
+    device: iphone
+    context: Alguien que escanea el mismo QR desde otro teléfono y escribe el email de Martina.
+    auth: { via: none }
+
+world:
+  seed: ./seeds/productos-digitales.mjs
+  assert:
+    - El espacio «La Segunda (demo)» existe con Lucía (admin), dos productos físicos y el digital «Descuento L2 Arena» (cupón L2ARENA20, cupo 500, 11 unidades entregadas)
+    - La experiencia «L2 Arena · Show» está publicada con su QR
+    - Martina no existe
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+
+scenes:
+  - id: catalogo
+    title: "Físico y digital, en el mismo catálogo"
+    proves: Un producto puede ser físico o digital, y los dos viven en el mismo catálogo.
+    covers: [digital-tipo]
+    watch: La columna Units solo tiene valor en los digitales; los físicos siguen con su stock.
+    beats:
+      - as: lucia
+        go: /products
+        awaits: products-list
+        say: La Segunda tiene una activación en L2 Arena. Lucía arma lo que va a regalar en el show.
+      - highlight: products-type-filter
+        say: Antes, el catálogo era solo de cosas físicas. Ahora un producto también puede ser digital.
+
+  - id: entrega
+    title: "Cómo le llega a cada persona"
+    proves: El wizard suma un paso Entrega solo para un producto digital, con Cupón elegido de entrada, y un cupo.
+    covers: [digital-entrega, digital-cupo]
+    watch: El paso Entrega no aparece si el producto es físico. Cupón viene marcado.
+    beats:
+      - click: products-add
+        awaits: wizard-type-digital
+      - click: wizard-type-digital
+        say: Lo marca como digital, y el asistente suma un paso nuevo, Entrega.
+      - type: { target: wizard-name, text: "Descuento L2 Arena" }
+      - type: { target: wizard-description, text: "20% para quienes vinieron al show" }
+      - click: wizard-step-delivery
+        awaits: delivery-method-coupon
+      - highlight: delivery-method-coupon
+        say: Ahí elige cómo le llega a cada persona. Viene con cupón, que es lo más común.
+      - highlight: delivery-methods
+        say: También puede ser un código de una lista, un archivo, un link,
+      - say: o un acceso personal para cada uno.
+      - type: { target: delivery-max-units, text: "500" }
+        say: Y le pone un cupo. Quinientas unidades, ni una más.
+
+  - id: en-el-show
+    title: "Escanea el QR y se lleva la suya"
+    proves: La persona deja su email y recibe su propia unidad numerada, con su código.
+    covers: [digital-reclamo, digital-numeracion]
+    watch: "«Unidad #0012 de 500» y el código del cupón, en el teléfono."
+    beats:
+      - as: martina
+        go: ${L2_TAG}
+        awaits: exp-continue-browser
+        say: En el show, la pantalla proyecta un QR. Martina lo escanea.
+      - click: exp-continue-browser
+        awaits: exp-digital-email
+      - type: { target: exp-digital-email, text: "${MARTINA_EMAIL}" }
+        say: Deja su email.
+      - click: exp-digital-claim
+        awaits: exp-digital-serial
+      - highlight: exp-digital-serial
+        say: Y se lleva la suya. Unidad doce de quinientas, con su código de descuento.
+
+  - id: una-por-persona
+    title: "Una por persona"
+    objection: true
+    proves: El mismo email no se lleva una segunda unidad, aunque vuelva a escanear desde otro lado.
+    covers: [digital-una-por-persona]
+    watch: El aviso «Este email ya recibió su unidad», sin mostrar la unidad de nadie.
+    hold: 2s
+    beats:
+      - as: otro
+        go: ${L2_TAG}
+        awaits: exp-continue-browser
+        say: ¿Y si alguien intenta llevarse otra con el mismo email?
+      - click: exp-continue-browser
+        awaits: exp-digital-email
+      - type: { target: exp-digital-email, text: "${MARTINA_EMAIL}" }
+      - click: exp-digital-claim
+        awaits: exp-digital-already
+        say: No puede. Una unidad por persona, y el cupo se respeta solo.
+      - say: Cuando se terminan, el QR avisa que no quedan.
+
+  - id: unidades
+    title: "Quién tiene cada una"
+    proves: En Productos se ve cuántas unidades se entregaron, y el panel muestra cada unidad, su dueño y su historial.
+    covers: [digital-unidades, digital-historial]
+    watch: "«12 of 500» en la columna, y la #0012 a nombre de Martina en el panel."
+    beats:
+      - as: lucia
+        go: /products
+        awaits: products-units-cell
+        say: Mientras tanto, Lucía ve en el catálogo cuántas se entregaron. Doce de quinientas.
+      - click: products-units-open
+        awaits: units-sheet-0012
+        say: Y en el panel, cada unidad con su número, quién la tiene y desde cuándo.
+      - highlight: units-sheet-0012
+        say: Antes era un código compartido que se repartía sin control.
+      - say: Ahora cada descuento tiene dueño y su historia.

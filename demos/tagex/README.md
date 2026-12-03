@@ -7,6 +7,7 @@ Demos of the Tagex console, recorded with the engine in `plugins/demofed/`.
 | `agencias` | The brand adds its agency with the Agencia role and the account the agency person already has; the agency loads the brand's pixels; new members get a one-time link and choose their own password; "New link" for someone who never activated (the old link dies); the clear refusal when re-adding a pending member; real roles in the list; a shared account's name is read-only | TAGEX-7 |
 | `autoguardado` | The capture form's autosave switch (off by default); the visitor types her email, sees the check and leaves; the "Partial leads" segment; no consent, no campaigns; "typed, not sent" in the journey | TAGEX-15 |
 | `clientes` | Each customer's origin; the experience filter; server-side sort; export as Excel, of the selected rows or to one's own email; Visitors with status, origin and the first device in the profile | TAGEX-13, TAGEX-26 |
+| `productos-digitales` | **Runs against the preview, not staging.** One catalog with physical and digital products; the wizard's Delivery step (coupon by default, the other methods, the cap); a visitor at the show scans the QR, leaves her email and gets "Unidad #0012 de 500" with the coupon code; the same email from another phone is refused; the units column and the panel with each unit, its owner and its history | TAGEX-8 |
 | `correo` | Without a domain of its own a brand sends as "<Brand> vía Tagex" from a fixed address; a sequence longer than 7 days is refused at publish; the 500/day cap; the "did you mean gmail.com?" hint | TAGEX-33 |
 
 Each demo has its own seed and its own fictional workspace (`tagexdemo-*`), and every
@@ -15,7 +16,8 @@ seed takes `--cleanup`. The own-domain screen of TAGEX-33 is not shown: staging 
 
 ## Environment
 
-- **Always staging**: `https://tagex-qa.adavance.com` (Railway project *Tagex*
+- **Staging, except `productos-digitales`** (see the next section).
+- **Staging**: `https://tagex-qa.adavance.com` (Railway project *Tagex*
   `46dd1712-e11b-4198-b982-8b9dd112ea0e`, environment `staging`, service `app`).
   `seeds/lib/staging.mjs` refuses any other host and only ever runs
   `railway ssh -p <project> -e staging -s app`. **Never production.**
@@ -30,6 +32,47 @@ seed takes `--cleanup`. The own-domain screen of TAGEX-33 is not shown: staging 
   with them.
 - **Staging sends real email** (Resend is configured there): the claim links and
   the "you were added" notice go to the `+test` aliases of the team mailbox.
+
+## productos-digitales runs against the preview
+
+TAGEX-8 (digital products) is not on staging yet, so this one demo runs against
+the Tagex **preview**: `https://tagex-preview.clawdio.adavance.com`, k3s namespace
+`tagex-preview` on the clawdio cluster (`KUBECONFIG=$HOME/.kube/config`). Its seed
+uses `seeds/lib/preview.mjs` instead of `staging.mjs`: it refuses any other host
+and only ever runs `kubectl -n tagex-preview exec -i deploy/app -c app -- node -`
+from `/app/clients/tagex`, piping the Prisma script through stdin (nothing is
+written into the pod). The pod's own `DATABASE_URL` and `JWT_SECRET` do the work
+and never leave it; only the minted session comes back, into
+`seeds/.state/lucia.json` (600, gitignored). That state file also carries
+`tagex:view:/products = list` in localStorage, because the units column only
+exists in the list view.
+
+The world: «La Segunda (demo)» (`tagexdemo-la-segunda`) with Lucía Benítez (admin),
+two physical products, the shared coupon `L2ARENA20`, the digital product
+«Descuento L2 Arena» (coupon delivery, cap 500) with **11 units already claimed** by
+11 fictional people (written as `claimDigitalUnit` writes them, not over HTTP: the
+public claim route allows 10 claims per IP every 10 minutes), and the published
+experience «L2 Arena · Show» with the digital-product block, served by the tag
+`tagexdemo-l2-pantalla-1` (`${L2_TAG}`). Martina (`${MARTINA_EMAIL}`) does not
+exist; her claim is #0012. The walk claims twice (hers and the refused repeat),
+so `bin/demo` re-seeds before recording.
+
+Scene 4 needs a *second* phone ("Otro teléfono", same email). The engine has one
+phone track, so it used to keep the first phone person's cookies and storage; it
+now clears them (but not its own `__demo_*` keys) when a different `device:`
+person takes the phone (`swapPhonePerson`, in `record.mjs` and `preflight.mjs`).
+It also applies a storageState's `localStorage` (only keys the page does not hold
+yet), which is how Lucía lands on the list view.
+
+When TAGEX-8 reaches staging, port the seed to `staging.mjs` (same Prisma body)
+and drop the preview note.
+
+```bash
+export DEMO_BASE_URL=https://tagex-preview.clawdio.adavance.com
+DEMOS_DIR=demos/tagex bin/demo productos-digitales --check
+~/bin/heavy --light --need=2500 -- env DEMOS_DIR=demos/tagex bin/demo productos-digitales
+node demos/tagex/seeds/productos-digitales.mjs --cleanup
+```
 
 ## Accounts (agencias)
 

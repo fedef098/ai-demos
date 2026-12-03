@@ -817,6 +817,8 @@ async function enterDevice(page, phone, { demo, person, device, vp, tmpDir, demo
   // flash below are never used, and the desktop stays on screen meanwhile. Loading it
   // behind the black curtain left 3–4 s of black in every phone scene.
   if (!phone.ctx) await openPhone(page, phone, { demo, person, device, tmpDir, demoPath, baseURL });
+  else if (phone.owner && phone.owner !== person.as) await swapPhonePerson(phone.page, person, baseURL, demoPath);
+  phone.owner = person.as;
   const p = phone.page;
   if (goTo) await p.goto(await expandVars(goTo), { waitUntil: "domcontentloaded" });
   await applyMask(p, demo);
@@ -857,6 +859,24 @@ async function enterDevice(page, phone, { demo, person, device, vp, tmpDir, demo
   return p;
 }
 
+/**
+ * There is only one phone (one video track), so a second `device:` person in the
+ * cast uses the same browser. Without this they would inherit the first one's
+ * cookies and storage: "another phone" would still be the first visitor (same
+ * visitor cookie, same dismissed prompts). Clears everything the app stored —
+ * never the overlay's own `__demo_*` keys — and authenticates the new person.
+ */
+export async function swapPhonePerson(p, person, baseURL, demoPath) {
+  await p.context().clearCookies();
+  await p.evaluate(() => {
+    try { localStorage.clear(); } catch {}
+    try {
+      for (const k of Object.keys(sessionStorage)) if (!k.startsWith("__demo_")) sessionStorage.removeItem(k);
+    } catch {}
+  }).catch(() => {});
+  await authenticate(p, person, baseURL, demoPath);
+}
+
 async function authenticate(page, person, baseURL, demoPath) {
   const auth = person.auth ?? { via: "none" };
   if (auth.via === "none") return;
@@ -871,6 +891,16 @@ async function authenticate(page, person, baseURL, demoPath) {
     const host = new URL(baseURL).hostname;
     const extra = cookies.filter((c) => c.domain.replace(/^\./, "") !== host).map((c) => ({ ...c, domain: host }));
     await page.context().addCookies([...cookies, ...extra]);
+    // The storageState's localStorage too (a remembered list/grid view, a
+    // dismissed banner): only keys the page does not hold yet, so what the
+    // person changes on camera sticks.
+    for (const o of state.origins ?? []) {
+      if (!o.localStorage?.length) continue;
+      await page.context().addInitScript(([origin, items]) => {
+        if (location.origin !== origin) return;
+        try { for (const { name, value } of items) if (localStorage.getItem(name) === null) localStorage.setItem(name, value); } catch {}
+      }, [o.origin, o.localStorage]);
+    }
     return;
   }
 

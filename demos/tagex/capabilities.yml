@@ -69,3 +69,27 @@ capabilities:
   - id: visitantes-primer-dispositivo
     title: A visitor's profile keeps the device and place of the first visit; an empty value never overwrites a good one
     priority: low
+  - id: digital-tipo
+    title: A product can be physical or digital, and both live in the same catalog (filter by type)
+    priority: high
+  - id: digital-entrega
+    title: A digital product chooses how each person receives it (coupon by default, code from a list, file, link, personal access)
+    priority: high
+  - id: digital-cupo
+    title: A digital product has a stock cap; when it runs out, the QR says so
+    priority: high
+  - id: digital-reclamo
+    title: A visitor leaves their email on the scanned experience and gets their own unit, with its code
+    priority: high
+  - id: digital-numeracion
+    title: Each unit is numbered against the cap ("Unidad #0012 de 500")
+    priority: medium
+  - id: digital-una-por-persona
+    title: The same email cannot claim a second unit, even from another phone
+    priority: high
+  - id: digital-unidades
+    title: The products list shows how many units were claimed against the cap
+    priority: medium
+  - id: digital-historial
+    title: The units panel shows each unit, its owner and its ownership history
+    priority: high
