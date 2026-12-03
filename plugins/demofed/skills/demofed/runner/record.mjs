@@ -144,6 +144,10 @@ async function main() {
 
   const context = await browser.newContext({
     ...vp,
+    // El overlay inyecta su <style>: una app con CSP por nonce (style-src) lo
+    // bloquea y los subtítulos y placas salen como texto suelto. Sólo afecta a
+    // este navegador de grabación, no a la app.
+    bypassCSP: true,
     baseURL,
     userAgent: demoUserAgent(browser, demo),
     locale: demo.locale ?? "es-AR",
@@ -783,6 +787,10 @@ async function openPhone(page, phone, { demo, person, device, tmpDir, demoPath, 
   mkdirSync(dir, { recursive: true });
   phone.ctx = await page.context().browser().newContext({
     ...device,
+    // El overlay inyecta su <style>: una app con CSP por nonce (style-src) lo
+    // bloquea y los subtítulos y placas salen como texto suelto. Sólo afecta a
+    // este navegador de grabación, no a la app.
+    bypassCSP: true,
     locale: person.locale ?? demo.locale ?? "es-AR",
     timezoneId: person.timezone ?? demo.timezone ?? "America/Argentina/Buenos_Aires",
     colorScheme: "light",

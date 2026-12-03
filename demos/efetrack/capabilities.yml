@@ -1,0 +1,14 @@
+# What efetrack can do, for the demo catalog. Only the areas a demo covers so far.
+capabilities:
+  - id: resuelta-vincular
+    title: From a task, link the video that resolves it (board menu or detail)
+    priority: high
+  - id: resuelta-momento
+    title: Pick the exact second watching the video, with its real duration
+    priority: high
+  - id: resuelta-detalle
+    title: The task's detail lists where it was resolved and opens the video at that second
+    priority: high
+  - id: resuelta-pendientes
+    title: A request or bug shows its task and where it was resolved, and closes with the video
+    priority: high

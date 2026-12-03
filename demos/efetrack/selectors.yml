@@ -1,0 +1,34 @@
+# The ONLY file with selectors for the efetrack demos. efetrack's UI is in Spanish.
+targets:
+  # ── The board (Implementación) ────────────────────────────────────────────
+  row-task:          'li[data-task]:has-text("Exportar el resultado del importador a Excel")'
+  row-title:         'li[data-task] >> text="Exportar el resultado del importador a Excel"'
+  row-more:          'li[data-task]:has-text("Exportar el resultado del importador a Excel") button[aria-label="Acciones de la tarea"]'
+  row-resolved:      'li[data-task]:has-text("Exportar el resultado del importador a Excel") >> text=Resuelta en'
+  menu-link-video:   '[role="menuitem"]:has-text("Vincular video")'
+
+  # ── "Vincular el video que la resuelve" ───────────────────────────────────
+  link-dialog:       '[role="dialog"]:has-text("Vincular el video que la resuelve")'
+  cand-video:        '[role="dialog"] label:has-text("Exportar a Excel desde el importador")'
+  moment-slider:     '[role="dialog"] input[type="range"]'
+  moment-input:      '[role="dialog"] input[inputmode="numeric"]'
+  moment-at-15:      '[role="dialog"] span:has-text("0:15 / 0:30")'
+  moment-at-20:      '[role="dialog"] span:has-text("0:20 / 0:30")'
+  moment-too-late:   '[role="dialog"] >> text=El video dura 0:30'
+  link-confirm:      '[role="dialog"] button:text-is("Vincular")'
+
+  # ── The task's detail ─────────────────────────────────────────────────────
+  editor-resolved:   '[role="dialog"]:has-text("Editar la tarea") >> text=Resuelta en'
+  editor-watch:      '[role="dialog"]:has-text("Editar la tarea") button[title="Ver el video en ese momento"]'
+  video-modal:       '[role="dialog"] video'
+
+  # ── Pendientes (/tasks) ───────────────────────────────────────────────────
+  req-row:           'li:has-text("Bajar el resultado del importador en Excel"):has(button[aria-label="Marcar como hecho"])'
+  req-source:        'li:has-text("Bajar el resultado del importador en Excel") >> text=DEMO-3'
+  req-close:         'li:has-text("Bajar el resultado del importador en Excel") button[aria-label="Marcar como hecho"]'
+  close-suggested:   '[role="dialog"]:has-text("Cerrar este pedido") >> text=Viene de la tarea DEMO-3'
+  close-confirm:     '[role="dialog"]:has-text("Cerrar este pedido") button:has-text("Marcar como hecho")'
+  # Que la fila del pedido se haya ido Y el diálogo esté cerrado: el h1 solo ya
+  # estaba visible y dejaba navegar antes de que terminara el POST del cierre.
+  req-gone:          'body:not(:has([role="dialog"])):not(:has(li:has-text("Bajar el resultado del importador en Excel"))) h1:has-text("Pendientes")'
+  closed-see-how:    'li:has-text("Bajar el resultado del importador en Excel") button:has-text("Ver cómo quedó")'

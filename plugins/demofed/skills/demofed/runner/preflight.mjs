@@ -51,6 +51,10 @@ async function main() {
   });
   const context = await browser.newContext({
     baseURL,
+    // El overlay inyecta su <style>: una app con CSP por nonce (style-src) lo
+    // bloquea y los subtítulos y placas salen como texto suelto. Sólo afecta a
+    // este navegador de grabación, no a la app.
+    bypassCSP: true,
     userAgent: demoUserAgent(browser, demo),
     viewport: typeof demo.viewport === "object" ? demo.viewport : VIEWPORTS[demo.viewport ?? "desktop"],
     locale: demo.locale ?? "es-AR",
@@ -88,6 +92,7 @@ async function main() {
             if (!phone) {
               phone = await browser.newContext({
                 ...device,
+                bypassCSP: true,
                 locale: person.locale ?? demo.locale ?? "es-AR",
                 timezoneId: person.timezone ?? demo.timezone ?? "America/Argentina/Buenos_Aires",
                 ...(person.geolocation ? { geolocation: person.geolocation, permissions: ["geolocation"] } : {}),

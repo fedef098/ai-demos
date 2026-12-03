@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: resuelta
+product: efetrack
+archetype: custom
+title: Cada tarea resuelta lleva al video donde se ve resuelta
+titleCard: false
+promise: >
+  Cuando una tarea se resuelve, el video que lo prueba queda vinculado al segundo
+  exacto, y cualquiera lo ve desde la tarea o desde el pedido del cliente.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-03), para ver cómo queda la feature «Resuelta en»
+    (commit 0f0cf5f) contada con voz: el equipo de desarrollo y los PO que usan
+    efetrack, que hoy cierran tareas sin dejar a mano la prueba.
+  in:
+    - Vincular el video desde el menú de la tarea, en el tablero
+    - El selector de momento con el cuadro a la vista y la duración real del video
+    - El rechazo de un momento después del final
+    - «Resuelta en» en el detalle de la tarea, y abrir el video en ese segundo
+    - El pedido del cliente en Pendientes, con su tarea y dónde se resolvió
+    - Cerrar el pedido con el video sugerido, y «Ver cómo quedó»
+  out:
+    - "Resolver una observación (comentario) con video: avisa al canal de Slack del equipo, así que no se hace en cámara"
+    - Vincular desde el lado del video («Resuelve una tarea»), que ya existía
+    - Desvincular un video
+  environment: >
+    Producción (https://efetrack.adavance.com): efetrack no tiene staging; Federico
+    eligió grabar ahí con un proyecto ficticio. El seed crea «Logística Sur»
+    (slug demo), su cliente Transportes del Sur, a Camila (MEMBER sólo de ese
+    proyecto, así no aparece nada real), el pedido de Martín, DEMO-3 y un video de
+    30 s subido por la API; `--cleanup` lo borra todo.
+  approved_by: "Federico (dueño de producto), 2026-12-03: «dale hacelo con la voz de ElevenLabs para ver cómo queda»"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: camila
+    name: Camila Ruiz
+    context: Desarrolladora de Logística Sur. Terminó la exportación a Excel que pidió Transportes del Sur y grabó el video que lo muestra.
+    auth: { via: storageState, file: ./seeds/.state/camila.json }
+
+world:
+  seed: ./seeds/resuelta.mjs
+  assert:
+    - DEMO-3 «Exportar el resultado del importador a Excel» en curso, en Ahora, sin video vinculado
+    - el pedido abierto de Martín «Bajar el resultado del importador en Excel», del que nació DEMO-3
+    - el video «Exportar a Excel desde el importador» (0:30), donde a los 0:20 se ve el Excel descargado
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+
+scenes:
+  - id: tablero
+    title: "La tarea está hecha, y la prueba está en un video"
+    proves: Desde el menú de la tarea, en el tablero, se vincula el video que la resuelve.
+    covers: [resuelta-vincular]
+    watch: El texto del menú es corto a propósito («Vincular video»), para que no se corte.
+    beats:
+      - as: camila
+        go: /projects/demo/implementation
+        awaits: row-task
+        say: Camila terminó la exportación a Excel que pidió Transportes del Sur.
+      - highlight: row-task
+        say: Antes, la tarea se cerraba y el video que lo probaba quedaba perdido en el timeline.
+      - click: row-more
+        awaits: menu-link-video
+        say: Ahora, desde el menú de la tarea, vincula el video que la resuelve.
+      - click: menu-link-video
+        awaits: link-dialog
+        say: Aparecen los videos del proyecto, primero los del mismo cliente.
+
+  - id: momento
+    title: "El segundo exacto, mirando el video"
+    proves: El selector muestra el video, sabe cuánto dura y salta al cuadro del segundo elegido.
+    covers: [resuelta-momento]
+    watch: La barra va de 0 a 0:30, que es lo que dura ESE video; el cuadro cambia al moverla.
+    beats:
+      - click: cand-video
+        awaits: moment-slider
+        say: Elige el video. El selector ya sabe que dura treinta segundos.
+      - click: moment-slider
+        awaits: moment-at-15
+        say: Al mover la barra, el cuadro salta a ese segundo. Ahí recién se está exportando.
+        wait: 1s
+      - type: { target: moment-input, text: "0:20" }
+        awaits: moment-at-20
+        say: En el segundo veinte ya se ve el Excel descargado. Eso es lo que va a ver el equipo.
+        wait: 1s
+
+  - id: fuera-de-rango
+    title: "Un momento que no existe, no entra"
+    objection: true
+    proves: Un momento después del final del video se rechaza con la duración real.
+    covers: [resuelta-momento]
+    watch: El aviso dice cuánto dura el video; no deja guardar un vínculo que lleva a la nada.
+    beats:
+      - type: { target: moment-input, text: "0:45" }
+        awaits: moment-too-late
+        say: "Si escribe un momento después del final, avisa: el video dura treinta segundos."
+      - type: { target: moment-input, text: "0:20" }
+        awaits: moment-at-20
+        say: Vuelve al veinte, y la tarea se cierra en el mismo paso.
+      - click: link-confirm
+        awaits: row-resolved
+        say: La tarea queda hecha, con «Resuelta en» y el segundo, a la vista en el tablero.
+
+  - id: detalle
+    title: "Desde la tarea, la prueba a un clic"
+    proves: El detalle de la tarea lista dónde se resolvió y abre el video justo en ese segundo.
+    covers: [resuelta-detalle]
+    watch: «Ver» abre el video ahí mismo, en el 0:20, sin salir de la tarea.
+    beats:
+      - click: row-title
+        awaits: editor-resolved
+        say: Quien abra la tarea ve en qué video se resolvió y en qué momento.
+      - click: editor-watch
+        awaits: video-modal
+        say: Un clic, y el video arranca justo donde se ve funcionando.
+      - highlight: video-modal
+        say: Se abre ahí mismo, sin salir de la tarea.
+      - highlight: video-modal
+        say: Y arranca en el segundo veinte, con el Excel ya descargado.
+        wait: 1s
+      - press: Escape
+      - press: Escape
+
+  - id: pendientes
+    title: "El pedido del cliente sabe que ya está resuelto"
+    proves: En Pendientes, el pedido muestra su tarea y dónde se resolvió; al cerrarlo, el video viene sugerido.
+    covers: [resuelta-pendientes]
+    watch: El pedido de Martín muestra «Tarea DEMO-3 · Resuelta en … (0:20)»; el cierre propone ese video.
+    beats:
+      - go: /tasks
+        awaits: req-row
+        say: En Pendientes sigue abierto el pedido que hizo Martín, de Transportes del Sur.
+      - highlight: req-source
+        say: Pero ya muestra de qué tarea salió y en qué video quedó resuelta.
+      - click: req-close
+        awaits: close-suggested
+        say: Al cerrarlo, el video de la tarea viene sugerido. No hay que buscarlo de nuevo.
+        wait: 1s
+      - click: close-confirm
+        awaits: req-gone
+        say: El pedido se cierra con su prueba.
+
+  - id: cierre
+    title: "Cerrado, y con el cómo quedó a mano"
+    hold: 3s
+    proves: Un pendiente cerrado lleva a «Ver cómo quedó», que abre el video en el segundo exacto.
+    covers: [resuelta-pendientes]
+    watch: En Cerrados, «Ver cómo quedó» abre el video en el 0:20.
+    beats:
+      - go: /tasks?closed=1
+        awaits: closed-see-how
+        say: Entre los cerrados, el pedido lleva directo a cómo quedó.
+      - click: closed-see-how
+        awaits: video-modal
+        say: Cualquiera del equipo, o el cliente, ve la prueba sin preguntarle a nadie.
+      - highlight: video-modal
+        say: Antes, eso era buscar el video y adivinar el minuto.
+      - highlight: video-modal
+        say: Ahora cada tarea y cada pedido cerrado llevan su prueba.
+        wait: 1s
