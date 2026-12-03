@@ -122,10 +122,8 @@ scenes:
     beats:
       - as: martina
         go: ${L2_TAG}
-        awaits: exp-continue-browser
-        say: En el show, la pantalla proyecta un QR. Martina lo escanea.
-      - click: exp-continue-browser
         awaits: exp-digital-email
+        say: En el show, la pantalla proyecta un QR. Martina lo escanea.
       - type: { target: exp-digital-email, text: "${MARTINA_EMAIL}" }
         say: Deja su email.
       - click: exp-digital-claim
@@ -143,10 +141,8 @@ scenes:
     beats:
       - as: otro
         go: ${L2_TAG}
-        awaits: exp-continue-browser
-        say: ¿Y si alguien intenta llevarse otra con el mismo email?
-      - click: exp-continue-browser
         awaits: exp-digital-email
+        say: ¿Y si alguien intenta llevarse otra con el mismo email?
       - type: { target: exp-digital-email, text: "${MARTINA_EMAIL}" }
       - click: exp-digital-claim
         awaits: exp-digital-already

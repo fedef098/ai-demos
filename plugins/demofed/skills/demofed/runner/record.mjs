@@ -816,6 +816,7 @@ async function enterDevice(page, phone, { demo, person, device, vp, tmpDir, demo
   // The phone loads its destination BEFORE the desktop goes black: its frames until the
   // flash below are never used, and the desktop stays on screen meanwhile. Loading it
   // behind the black curtain left 3–4 s of black in every phone scene.
+  const enteredAt = now() - t0;
   if (!phone.ctx) await openPhone(page, phone, { demo, person, device, tmpDir, demoPath, baseURL });
   else if (phone.owner && phone.owner !== person.as) await swapPhonePerson(phone.page, person, baseURL, demoPath);
   phone.owner = person.as;
@@ -839,6 +840,12 @@ async function enterDevice(page, phone, { demo, person, device, vp, tmpDir, demo
     [phone.screen, person.label ?? person.name ?? ""],
   );
 
+  // The flash is found in the phone's video as a dark → white EDGE. On a second
+  // entry the phone already shows a light page, so without a dark frame first
+  // there is no edge and the build finds one flash for two segments (empty
+  // phone frame). These frames are before the segment starts: never on camera.
+  await p.evaluate(() => window.__demo.cover("black", { fade: 0 }));
+  await p.waitForTimeout(250);
   await p.evaluate(() => window.__demo.cover("flash"));
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   phone.flashAt = now() - t0;
@@ -846,7 +853,14 @@ async function enterDevice(page, phone, { demo, person, device, vp, tmpDir, demo
   await p.evaluate(() => window.__demo.cover("hidden", { fade: 0 }));
   await p.waitForTimeout(120);
 
+  // Phone → phone (a second `device:` person right after the first): close the
+  // first one's segment here. Without it the second segment overwrote the
+  // first one's start, so the build had ONE segment for two flashes, synced it
+  // to the first flash and showed the first person's frames, ~20 s late, under
+  // the second person's label, with a black phone during the first scene.
+  if (phone.segStart != null) phone.segments.push({ start: phone.segStart, end: enteredAt, flashAt: phone.prevFlashAt });
   phone.segStart = now() - t0;
+  phone.prevFlashAt = phone.flashAt;
   // Igual que en el contexto principal: un `go` del teléfono a OTRO origen (sin el
   // estado del telón en su sessionStorage) arrancaba con el telón negro y el resto
   // de la escena se grababa a oscuras. Ya se abrió: de acá en adelante, sin telón.

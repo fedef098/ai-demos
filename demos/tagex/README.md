@@ -54,13 +54,22 @@ two physical products, the shared coupon `L2ARENA20`, the digital product
 public claim route allows 10 claims per IP every 10 minutes), and the published
 experience «L2 Arena · Show» with the digital-product block, served by the tag
 `tagexdemo-l2-pantalla-1` (`${L2_TAG}`). Martina (`${MARTINA_EMAIL}`) does not
-exist; her claim is #0012. The walk claims twice (hers and the refused repeat),
-so `bin/demo` re-seeds before recording.
+exist; her claim is #0012. `${L2_TAG}` carries `?inApp=1`, the app's own "already
+inside the app" signal, so the "Abrir en la app de Tagex" prompt never shows on
+the phones (it is the only thing that flag changes on the public page). The walk claims twice (hers and the refused repeat),
+so `bin/demo` re-seeds before recording. **A full `bin/demo` run spends 4 claims
+from this machine's IP (2 in the target walk, 2 recording) and the route allows 10
+per IP every 10 minutes**: two runs back to back are fine, a third fails with
+"No apareció 'exp-digital-serial'" (a 429). Wait for the window
+(`kubectl -n tagex-preview exec deploy/redis -- redis-cli ttl rl:digital-claim:ip:<ip>`).
 
 Scene 4 needs a *second* phone ("Otro teléfono", same email). The engine has one
 phone track, so it used to keep the first phone person's cookies and storage; it
 now clears them (but not its own `__demo_*` keys) when a different `device:`
-person takes the phone (`swapPhonePerson`, in `record.mjs` and `preflight.mjs`).
+person takes the phone (`swapPhonePerson`, in `record.mjs` and `preflight.mjs`),
+and a phone → phone switch now closes the first person's video segment (before,
+the second one overwrote it: the first scene showed a black phone and the second
+showed the first person's frames, ~20 s late).
 It also applies a storageState's `localStorage` (only keys the page does not hold
 yet), which is how Lucía lands on the list view.
 

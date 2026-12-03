@@ -426,6 +426,10 @@
         // El flash no se persiste: dura 200 ms y siempre lo sigue otro estado.
         // Guardarlo dejaría el documento siguiente arrancando en blanco puro.
         els.cover.setAttribute("data-state", "flash");
+        // An inline background (left by "black" or "brand") beats the sheet's
+        // `[data-state="flash"]{background:#fff}`: the flash came out black and
+        // build.mjs found no flash. Clear it so the sheet's white applies.
+        els.cover.style.background = "";
         els.cover.style.opacity = "1";
       } else if (state === "hidden") {
         els.cover.setAttribute("data-state", "hidden");

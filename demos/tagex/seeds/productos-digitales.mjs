@@ -168,7 +168,10 @@ async function main() {
     [{ name: "tagex_token", value: res.token, expires: Math.floor(Date.now() / 1000) + 3 * 3600 }],
     [{ name: "tagex:view:/products", value: "list" }]);
   // Absolute: the phone opens it in its own context, which has no base URL.
-  setVar("L2_TAG", `${base.origin}/experience/${ITEM}`);
+  // `?inApp=1` keeps the "Abrir en la app de Tagex" prompt off camera: it is the
+  // app's own signal that the page is already inside the app, and the only thing
+  // it changes on the public page is that prompt (OpenInAppInterstitial).
+  setVar("L2_TAG", `${base.origin}/experience/${ITEM}?inApp=1`);
   setVar("MARTINA_EMAIL", mail(VISITOR));
   console.log(`✓ productos-digitales: ${TENANT.name} (Lucía, 2 físicos, «Descuento L2 Arena» con ${PRIOR_UNITS} de ${MAX_UNITS} entregadas, la experiencia del show con su QR) listo en el preview`);
 }

@@ -1,0 +1,60 @@
+{
+  "id": "productos-digitales",
+  "title": "Un QR en el show, un descuento numerado para cada persona",
+  "promise": "Un producto digital ya no es un código compartido que se reparte sin control: cada persona que deja su email se lleva su propia unidad numerada, el cupo se respeta solo, y la marca ve quién tiene cada una y su historial.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-03T21:41:35.122Z",
+  "commit": "972e216",
+  "baseUrl": "https://tagex-preview.clawdio.adavance.com",
+  "durationMs": 126400,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 4456728,
+    "sha256": "fd503ffc5605680703eacda96a5c609e9e811958c2b4186a13b4726fedc034ac"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "catalogo",
+      "title": "Físico y digital, en el mismo catálogo",
+      "proves": "Un producto puede ser físico o digital, y los dos viven en el mismo catálogo.",
+      "watch": "La columna Units solo tiene valor en los digitales; los físicos siguen con su stock.",
+      "startMs": 9,
+      "endMs": 16768
+    },
+    {
+      "id": "entrega",
+      "title": "Cómo le llega a cada persona",
+      "proves": "El wizard suma un paso Entrega solo para un producto digital, con Cupón elegido de entrada, y un cupo.",
+      "watch": "El paso Entrega no aparece si el producto es físico. Cupón viene marcado.",
+      "startMs": 16768,
+      "endMs": 55140
+    },
+    {
+      "id": "en-el-show",
+      "title": "Escanea el QR y se lleva la suya",
+      "proves": "La persona deja su email y recibe su propia unidad numerada, con su código.",
+      "watch": "«Unidad #0012 de 500» y el código del cupón, en el teléfono.",
+      "startMs": 55140,
+      "endMs": 76609
+    },
+    {
+      "id": "una-por-persona",
+      "title": "Una por persona",
+      "proves": "El mismo email no se lleva una segunda unidad, aunque vuelva a escanear desde otro lado.",
+      "watch": "El aviso «Este email ya recibió su unidad», sin mostrar la unidad de nadie.",
+      "startMs": 76609,
+      "endMs": 99799
+    },
+    {
+      "id": "unidades",
+      "title": "Quién tiene cada una",
+      "proves": "En Productos se ve cuántas unidades se entregaron, y el panel muestra cada unidad, su dueño y su historial.",
+      "watch": "«12 of 500» en la columna, y la #0012 a nombre de Martina en el panel.",
+      "startMs": 99799,
+      "endMs": 126400
+    }
+  ]
+}
