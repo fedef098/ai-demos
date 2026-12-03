@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: autoguardado
+product: Tagex
+archetype: custom
+title: El email que alguien escribió y no envió ya no se pierde
+titleCard: false
+promise: >
+  El formulario de la experiencia guarda el email apenas la persona lo escribe, aunque
+  nunca toque el botón; queda como contacto parcial, sin consentimiento, y las campañas
+  no le escriben.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-02, card TAGEX-15): demo de producto de la mejora, contada
+    por resultados y sin jerga, para quien arma experiencias de captura en eventos (marca o
+    agencia). La card nace de un pedido de La Segunda.
+  in:
+    - El interruptor en el editor del formulario (apagado por defecto) y publicarlo
+    - La persona escribe su email, ve el check y se va sin enviar
+    - El segmento «Partial leads» en Clientes, y que no cuenta como consentimiento
+    - El evento en el recorrido del visitante («escribió, no envió»)
+  out:
+    - El selector de audiencia de una campaña (el segmento no se ofrece ahí); se cuenta, no se recorre
+    - El teléfono (mismo mecanismo que el email)
+    - El envío posterior que convierte al parcial en registro completo
+  environment: >
+    Staging (https://tagex-qa.adavance.com), deploy de fc37bc96. El seed crea de cero el
+    espacio ficticio «Bodega Los Cerros» con Sofía (admin), la experiencia «Feria de Vinos»
+    publicada con su QR y 8 clientes, en alias +test de federicofiorottowork.
+  approved_by: "Federico (dueño de producto), 2026-12-02: pidió la demo de TAGEX-15 con las reglas nuevas (silencios y antes/después)"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: sofia
+    name: Sofía Ríos
+    context: Marketing de Bodega Los Cerros. Arma la experiencia del stand de la bodega en la Feria de Vinos.
+    auth: { via: storageState, file: ./seeds/.state/sofia.json }
+  - as: ana
+    name: Ana
+    label: "Ana · en la Feria de Vinos"
+    device: iphone
+    context: Visita la feria con amigas. Escanea el QR del mostrador entre cata y cata.
+    auth: { via: none }
+
+world:
+  seed: ./seeds/autoguardado.mjs
+  assert:
+    - Bodega Los Cerros existe con Sofía (admin), la experiencia «Feria de Vinos» publicada con autoguardado apagado, y 8 clientes
+    - Ana no existe
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+
+scenes:
+  - id: activar
+    title: "La marca decide guardar lo que la gente escribe"
+    proves: Interruptor por formulario en el editor, apagado por defecto, que se publica con la experiencia.
+    covers: [autoguardado-interruptor]
+    watch: El texto del interruptor explica que es un contacto parcial, sin consentimiento, y que las campañas lo saltean.
+    beats:
+      - as: sofia
+        go: ${FERIA_EDITOR}
+        awaits: editor-email-capture
+        say: Sofía prepara la experiencia del stand de Bodega Los Cerros en la Feria de Vinos.
+      - click: editor-email-capture
+        awaits: editor-autosave
+        say: Antes, si alguien escribía su email y no tocaba el botón, ese contacto se perdía.
+      - scroll: editor-autosave-row
+      - highlight: editor-autosave-row
+        say: Ahora el formulario puede guardar lo que la persona escribe, aunque nunca lo envíe.
+      - click: editor-autosave
+        awaits: editor-autosave-on
+        say: "Viene apagado: cada marca decide si lo quiere usar."
+      - click: editor-publish
+        awaits: editor-published
+        say: Al publicar, el QR del mostrador ya funciona así.
+
+  - id: en-la-feria
+    title: "Escribe su email, y aunque se vaya, queda"
+    proves: Unos segundos después de dejar de escribir, el email queda guardado y el campo muestra un check.
+    covers: [autoguardado-captura]
+    watch: El check aparece a los ~2,5 s de la última tecla. Ana nunca toca «Quiero sumarme».
+    beats:
+      - as: ana
+        go: ${FERIA_TAG}
+        awaits: exp-continue-browser
+        say: En la feria, Ana escanea el QR del mostrador con su teléfono.
+      - click: exp-continue-browser
+        awaits: exp-club-email
+      - type: { target: exp-club-email, text: "${ANA_EMAIL}" }
+        say: Empieza a escribir su email para sumarse al club de la bodega.
+      - highlight: exp-autosaved-check
+        say: Unos segundos después aparece un check. El email ya quedó guardado.
+      - highlight: exp-club-block
+        wait: 2s
+        say: La llaman para una cata y se va, sin tocar Quiero sumarme.
+
+  - id: en-clientes
+    title: "Aparece como contacto parcial"
+    proves: Clientes tiene un segmento «Partial leads» con quienes escribieron su contacto sin enviarlo.
+    covers: [autoguardado-segmento]
+    watch: Ana entra con su origen (la experiencia y el lote del stand). No figura en «Email consent».
+    beats:
+      - as: sofia
+        go: /customers
+        awaits: customers-page
+        say: Esa noche, Sofía revisa quién pasó por el stand.
+      - click: customers-filters
+        awaits: segment-partial
+        say: "Hay un segmento nuevo, Partial leads: los que escribieron su contacto y no lo enviaron."
+      - click: segment-partial
+        awaits: customer-row-ana
+        say: Ahí está Ana, con la experiencia y el stand de donde vino.
+
+  - id: sin-consentimiento
+    title: "Guardado, pero sin permiso para escribirle"
+    objection: true
+    proves: Un contacto parcial no trae consentimiento de marketing, no entra en los segmentos de consentimiento ni en las campañas, y el recorrido lo marca como «escribió, no envió».
+    covers: [autoguardado-sin-consentimiento]
+    watch: El recorrido dice «Typed contact details (not sent)», no un registro.
+    hold: 3s
+    beats:
+      - click: customers-filters
+        awaits: segment-email-consent
+        say: Como nunca aceptó recibir mails, no cuenta como consentimiento.
+      - highlight: segment-email-consent
+        say: Y las campañas no le escriben. Ese segmento ni se ofrece como destinatario.
+      - go: /visitors
+        awaits: visitor-row-ana
+        say: En Visitantes, su recorrido lo cuenta tal cual pasó.
+      - click: visitor-row-ana
+        awaits: visitor-visits-tab
+      - click: visitor-visits-tab
+        awaits: journey-typed
+        say: "Escribió su email, pero no lo envió. Sofía sabe quién es, y que todavía no se sumó."

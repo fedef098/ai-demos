@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: correo
+product: Tagex
+archetype: custom
+title: Los mails de cada marca salen como la marca, y dentro de reglas claras
+titleCard: false
+promise: >
+  Sin dominio propio, cada marca manda como "Marca vía Tagex" desde una dirección fija,
+  con secuencias cortas y un tope diario; y los formularios corrigen el email antes de
+  que se pierda un contacto.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-02, card TAGEX-33): demo de producto de las reglas nuevas
+    de envío, contada por resultados y sin jerga, para marcas y agencias que mandan mails
+    desde Tagex.
+  in:
+    - El remitente fijo «Marca vía Tagex» en la campaña y en el perfil de email
+    - El rechazo al publicar una secuencia de más de 7 días desde el dominio compartido
+    - El aviso del tope de 500 mails por día
+    - La sugerencia de corrección de un email mal escrito en el formulario
+  out:
+    - "Conectar el dominio propio: en staging la pantalla figura como no disponible (falta RESEND_DOMAINS_API_KEY), así que se nombra pero no se muestra"
+    - El rechazo de los flujos por evento propio (mismo mecanismo que la secuencia larga)
+    - El salteo de direcciones cuyo dominio no recibe mail y la supresión global por rebote (no hay forma honesta de verlo en cámara)
+    - El pie «Enviado por Tagex en nombre de…», que sólo se ve en el mail enviado
+  environment: >
+    Staging (https://tagex-qa.adavance.com). El seed crea de cero el espacio ficticio
+    «Heladería Polo Sur» (Valeria, admin; la promo con su QR; 12 clientes; su marca con
+    perfil de email sin dominio propio) y registra 500 envíos de hoy desde el dominio
+    compartido para llegar al tope. Nada de eso se manda.
+  approved_by: "Federico (dueño de producto), 2026-12-02: pidió la demo de TAGEX-33 contada sobre lo que funciona en staging"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: valeria
+    name: Valeria Ortiz
+    context: Lleva el marketing de Heladería Polo Sur, en Rosario. Manda los mails de la heladería desde Tagex.
+    auth: { via: storageState, file: ./seeds/.state/valeria.json }
+  - as: pilar
+    name: Pilar
+    label: "Pilar · en el mostrador"
+    device: iphone
+    context: Clienta de la heladería. Escanea el QR del mostrador para pedir su 2x1.
+    auth: { via: none }
+
+world:
+  seed: ./seeds/correo.mjs
+  assert:
+    - Heladería Polo Sur sin dominio propio, con su marca y perfil de email
+    - la campaña «Bienvenida de verano» ya registró 500 envíos hoy desde el dominio compartido
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+
+scenes:
+  - id: remitente
+    title: "La marca manda como la marca, vía Tagex"
+    proves: Sin dominio propio, el remitente es «Marca vía Tagex» desde una dirección fija del espacio; el perfil no deja cambiarla.
+    covers: [correo-remitente]
+    watch: El From dice «Heladería Polo Sur vía Tagex <polosur-demo@tagex.co>»; en el perfil, la dirección está bloqueada con la explicación.
+    beats:
+      - as: valeria
+        go: /email-campaigns/new
+        awaits: new-experience-select
+        say: Valeria arma una campaña para los que pidieron el 2x1 de la heladería.
+      - click: new-experience-select
+        awaits: new-experience-promo
+      - click: new-experience-promo
+      - click: new-reengagement
+        say: Elige una secuencia para recuperar a los que dejaron de abrir los mails.
+      - click: new-continue
+        awaits: builder-setup-tab
+      - click: builder-setup-tab
+        awaits: builder-from
+        say: Antes, cualquier espacio podía poner el remitente que quisiera, incluso el de otra marca.
+      - highlight: builder-from
+        say: Ahora, sin dominio propio, sale como Heladería Polo Sur vía Tagex, con dirección fija.
+        voice: Ahora, sin dominio propio, sale como Heladería Polo Sur vía TagEx, con dirección fija.
+      - click: builder-edit-profile
+        awaits: profile-shared-hint
+        wait: 2s
+        say: Esa dirección no se puede cambiar. Para mandar desde la suya, la marca conecta su dominio.
+      - press: Escape
+
+  - id: secuencias-cortas
+    title: "Desde el dominio compartido, sólo secuencias cortas"
+    objection: true
+    proves: Al publicar, una secuencia con mails a más de 7 días del disparo se rechaza en el dominio compartido, con el motivo.
+    covers: [correo-reglas]
+    watch: El aviso dice que hace falta un dominio propio para mandar mails a más de 7 días del disparo.
+    beats:
+      - click: builder-publish
+        awaits: publish-confirm
+        say: Esta secuencia espera catorce días antes del último intento.
+      - click: publish-confirm
+        awaits: publish-refused
+        say: "Tagex no la publica: desde el dominio compartido sólo van secuencias de hasta siete días."
+        voice: "TagEx no la publica: desde el dominio compartido sólo van secuencias de hasta siete días."
+      - highlight: publish-refused
+        say: Con dominio propio, la marca habla con su nombre y sin estos límites.
+
+  - id: tope-diario
+    title: "Quinientos mails por día, y lo demás espera"
+    proves: El dominio compartido tiene un tope de 500 mails por día por espacio; al llegar, la pantalla de campañas lo avisa y lleva a conectar un dominio.
+    covers: [correo-tope]
+    watch: El aviso lleva a Configuración › Integraciones. Lo que quedó pendiente sale al día siguiente, no se pierde.
+    beats:
+      - go: /email-campaigns
+        awaits: campaigns-cap-alert
+        say: Hoy, la bienvenida de verano ya mandó quinientos mails.
+      - highlight: campaigns-cap-alert
+        say: Es el tope diario del dominio compartido. Lo que sigue no se pierde, sale mañana.
+
+  - id: direcciones
+    title: "Un email mal escrito se corrige antes de perderlo"
+    proves: El formulario sugiere la corrección de un dominio de email mal tipeado, sin bloquear.
+    covers: [correo-direcciones]
+    watch: "Pilar escribe «gmial.com» y el formulario sugiere «gmail.com»; un toque y queda corregido."
+    hold: 3s
+    beats:
+      - as: pilar
+        go: ${POLO_TAG}
+        awaits: exp-continue-browser
+        say: En el mostrador, Pilar escanea el QR para pedir su dos por uno.
+      - click: exp-continue-browser
+        awaits: polo-email
+      - type: { target: polo-email, text: "${PILAR_TYPO}" }
+        awaits: polo-suggestion
+        say: Escribe su email con apuro, y se le escapa gmial en vez de gmail.
+        # "gmial" sale igual que "gmail": la voz lo deletrea.
+        voice: Escribe su email con apuro, y en vez de gmail se le escapa ge, eme, i, a, ele.
+      - highlight: polo-suggestion
+        say: El formulario le sugiere la corrección, sin trabarla.
+      - click: polo-suggestion
+        awaits: polo-email-fixed
+        say: Un toque y queda bien. Un mail que no rebota es un cliente que no se pierde.

@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: clientes
+product: Tagex
+archetype: custom
+title: De dónde vino cada cliente, y los de un evento en un Excel
+titleCard: false
+promise: >
+  Cada cliente muestra la experiencia y la campaña por la que llegó; la marca filtra los
+  de un evento y se los manda en Excel a su propio email. Y en Visitantes, el estado y el
+  origen de cada uno.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-02, cards TAGEX-13 y TAGEX-26): demo de producto de las
+    mejoras de Clientes y Visitantes, contada por resultados y sin jerga, para quien maneja
+    los contactos de una marca. Nace del caso Salentein («los leads del evento del domingo»).
+  in:
+    - El origen de cada cliente en la lista (experiencia y lote o campaña)
+    - El filtro por experiencia y el orden del lado del servidor
+    - El export en CSV o Excel, de los seleccionados o mandado al propio email
+    - Visitantes con estado (anónimo, identificado, lead), origen y el primer dispositivo en el perfil
+  out:
+    - "La vista consolidada de actividad y la importación de clientes: no son parte de lo entregado"
+    - El filtro por fuente de campaña (utm), que es el mismo mecanismo que el de experiencia
+    - Abrir el Excel descargado (el archivo no se ve en cámara)
+  environment: >
+    Staging (https://tagex-qa.adavance.com). El seed crea de cero el espacio ficticio
+    «Bodega Altos del Sur» (Lucas, admin) con 3 experiencias con su lote, 16 clientes con la
+    visita por la que llegaron y 6 visitantes anónimos, en alias +test de federicofiorottowork.
+    El export por mail llega al alias +test de Lucas.
+  approved_by: "Federico (dueño de producto), 2026-12-02: pidió la demo de TAGEX-13 con TAGEX-26 y las reglas nuevas"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucas
+    name: Lucas Benítez
+    context: Marketing de Bodega Altos del Sur. El domingo hizo una noche de espumantes y el equipo comercial le pide esos contactos.
+    auth: { via: storageState, file: ./seeds/.state/lucas.json }
+
+world:
+  seed: ./seeds/clientes.mjs
+  assert:
+    - Bodega Altos del Sur con 3 experiencias, 16 clientes con su visita de origen y 6 visitantes anónimos
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+
+scenes:
+  - id: origen
+    title: "Cada cliente, con su origen a la vista"
+    proves: La lista de clientes muestra la experiencia y el lote o la campaña de la primera visita de cada uno.
+    covers: [clientes-origen]
+    watch: La columna Origin muestra la experiencia arriba y el lote o la fuente (instagram) abajo.
+    beats:
+      - as: lucas
+        go: /customers
+        awaits: customers-row-agustina
+        say: Lucas maneja los clientes de Bodega Altos del Sur.
+      - highlight: customers-origin-first
+        say: Antes, la lista no decía de dónde venía cada uno. Había que abrirlos de a uno.
+      - highlight: customers-row-agustina
+        say: Ahora cada cliente muestra la experiencia y el lote o la campaña por la que llegó.
+
+  - id: el-evento
+    title: "Los del domingo, en un filtro"
+    proves: El filtro por experiencia va primero y deja sólo los clientes que llegaron por ella; el orden lo resuelve el servidor.
+    covers: [clientes-filtro-experiencia, clientes-orden]
+    watch: Quedan los 6 de la Noche de espumantes. Ordenar por Scans reordena del lado del servidor, para todas las páginas.
+    beats:
+      - click: customers-experience
+        awaits: experience-espumantes
+        say: El domingo hizo una noche de espumantes, y el equipo comercial le pide esos contactos.
+      - click: experience-espumantes
+        awaits: customers-row-agustina
+        say: Un filtro, y quedan sólo los seis que se sumaron esa noche.
+      - click: customers-sort-scans
+        awaits: customers-sorted-scans
+        say: Los ordena por escaneos, y el orden vale para todas las páginas, no sólo la que se ve.
+
+  - id: el-excel
+    title: "Un Excel a su propio email"
+    objection: true
+    proves: El export sale en CSV o en Excel, con los filtros aplicados, de los seleccionados, o mandado como adjunto al email de quien lo pide, y a ningún otro.
+    covers: [clientes-export]
+    watch: El diálogo dice a qué dirección va (la de Lucas) y cuántos clientes lleva. No hay campo para cambiar el destinatario.
+    beats:
+      - click: customers-export
+        awaits: export-excel
+        say: Antes, el export era sólo un CSV para descargar.
+      - highlight: export-excel
+        say: Ahora también sale en Excel, o directo a su email, con el filtro que tenga puesto.
+      - hover: export-send
+        awaits: export-send-excel
+      - click: export-send-excel
+        awaits: export-confirm
+        say: Va siempre al email de quien lo pide. No se puede mandar a otra dirección.
+      - click: export-confirm-send
+        awaits: export-sent
+        say: Seis clientes, en un Excel, en su casilla.
+      - click: select-agustina
+      - click: select-milagros
+        awaits: selection-count
+        say: Y si sólo quiere algunos, los tilda y exporta esos.
+
+  - id: visitantes
+    title: "Quién entró, en qué estado y desde dónde"
+    proves: Visitantes filtra por estado y muestra el origen; el perfil guarda desde qué dispositivo y lugar entró la primera vez.
+    covers: [visitantes-estado-origen, visitantes-primer-dispositivo]
+    watch: "Carla entró la primera vez desde una computadora y después siempre desde el teléfono: el perfil muestra las dos cosas."
+    hold: 3s
+    beats:
+      - go: /visitors
+        awaits: visitors-status
+        say: En Visitantes ve a todos los que abrieron una experiencia, se hayan sumado o no.
+      - click: visitors-status
+        awaits: visitors-status-lead
+      - click: visitors-status-lead
+        awaits: visitors-row-carla
+        say: Puede quedarse con los que ya dejaron su contacto, cada uno con su origen.
+      - click: visitors-row-carla
+        awaits: visitor-first-from
+        say: Antes, el perfil mostraba sólo el último dispositivo, y un dato vacío pisaba uno bueno.
+      - highlight: visitor-first-from
+        say: Ahora se ve desde dónde entró la primera vez, y desde dónde vuelve hoy.

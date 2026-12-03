@@ -1,0 +1,52 @@
+{
+  "id": "correo",
+  "title": "Los mails de cada marca salen como la marca, y dentro de reglas claras",
+  "promise": "Sin dominio propio, cada marca manda como \"Marca vía Tagex\" desde una dirección fija, con secuencias cortas y un tope diario; y los formularios corrigen el email antes de que se pierda un contacto.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-03T08:11:25.534Z",
+  "commit": "765e8f7",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 116000,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 4736442,
+    "sha256": "b8ce6e35b41d56eb54688c25fa9494a2e18592eed08a2e3e54ce698accdc3f51"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "remitente",
+      "title": "La marca manda como la marca, vía Tagex",
+      "proves": "Sin dominio propio, el remitente es «Marca vía Tagex» desde una dirección fija del espacio; el perfil no deja cambiarla.",
+      "watch": "El From dice «Heladería Polo Sur vía Tagex <polosur-demo@tagex.co>»; en el perfil, la dirección está bloqueada con la explicación.",
+      "startMs": 4,
+      "endMs": 40116
+    },
+    {
+      "id": "secuencias-cortas",
+      "title": "Desde el dominio compartido, sólo secuencias cortas",
+      "proves": "Al publicar, una secuencia con mails a más de 7 días del disparo se rechaza en el dominio compartido, con el motivo.",
+      "watch": "El aviso dice que hace falta un dominio propio para mandar mails a más de 7 días del disparo.",
+      "startMs": 40116,
+      "endMs": 69957
+    },
+    {
+      "id": "tope-diario",
+      "title": "Quinientos mails por día, y lo demás espera",
+      "proves": "El dominio compartido tiene un tope de 500 mails por día por espacio; al llegar, la pantalla de campañas lo avisa y lleva a conectar un dominio.",
+      "watch": "El aviso lleva a Configuración › Integraciones. Lo que quedó pendiente sale al día siguiente, no se pierde.",
+      "startMs": 69957,
+      "endMs": 82530
+    },
+    {
+      "id": "direcciones",
+      "title": "Un email mal escrito se corrige antes de perderlo",
+      "proves": "El formulario sugiere la corrección de un dominio de email mal tipeado, sin bloquear.",
+      "watch": "Pilar escribe «gmial.com» y el formulario sugiere «gmail.com»; un toque y queda corregido.",
+      "startMs": 82530,
+      "endMs": 116000
+    }
+  ]
+}

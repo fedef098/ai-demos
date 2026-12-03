@@ -24,3 +24,48 @@ capabilities:
   - id: datos-cuenta-compartida
     title: Name and phone of an account shared with another workspace are read-only for the admin
     priority: medium
+  - id: autoguardado-interruptor
+    title: The brand turns on, per capture form, saving what visitors type before they send (off by default)
+    priority: high
+  - id: autoguardado-captura
+    title: The email a visitor typed is stored a few seconds later, with a check, even if they never press the button
+    priority: high
+  - id: autoguardado-segmento
+    title: Customers shows the "Partial leads" segment, with each one's origin
+    priority: medium
+  - id: autoguardado-sin-consentimiento
+    title: "A partial lead carries no consent (no consent segment, no campaign) and the journey says typed, not sent"
+    priority: high
+  - id: correo-remitente
+    title: Without a domain of its own, a brand sends as "<Brand> vía Tagex" from a fixed address it cannot change
+    priority: high
+  - id: correo-reglas
+    title: On the shared domain, long sequences (more than 7 days after the trigger) are refused at publish
+    priority: medium
+  - id: correo-tope
+    title: The shared domain caps each workspace at 500 mails a day; over it, mail waits for the next day
+    priority: medium
+  - id: correo-direcciones
+    title: Capture forms suggest the fix for a mistyped email domain (gmial.com)
+    priority: medium
+  - id: correo-dominio-propio
+    title: A brand connects and verifies its own sending domain
+    priority: high
+  - id: clientes-origen
+    title: Each customer shows the experience and the campaign or tag batch they came from
+    priority: high
+  - id: clientes-filtro-experiencia
+    title: Customers filter by experience first, and every count, list and export follows it
+    priority: high
+  - id: clientes-orden
+    title: Customers sort on the server, across every page
+    priority: low
+  - id: clientes-export
+    title: Customers export as CSV or Excel, only the selected rows, or straight to the user's own email
+    priority: high
+  - id: visitantes-estado-origen
+    title: Visitors filter by status (anonymous, identified, lead) and show where each one came from
+    priority: medium
+  - id: visitantes-primer-dispositivo
+    title: A visitor's profile keeps the device and place of the first visit; an empty value never overwrites a good one
+    priority: low

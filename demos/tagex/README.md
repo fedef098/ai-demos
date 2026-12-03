@@ -5,6 +5,13 @@ Demos of the Tagex console, recorded with the engine in `plugins/demofed/`.
 | Demo | What it shows | Card |
 |---|---|---|
 | `agencias` | The brand adds its agency with the Agencia role and the account the agency person already has; the agency loads the brand's pixels; new members get a one-time link and choose their own password; "New link" for someone who never activated (the old link dies); the clear refusal when re-adding a pending member; real roles in the list; a shared account's name is read-only | TAGEX-7 |
+| `autoguardado` | The capture form's autosave switch (off by default); the visitor types her email, sees the check and leaves; the "Partial leads" segment; no consent, no campaigns; "typed, not sent" in the journey | TAGEX-15 |
+| `clientes` | Each customer's origin; the experience filter; server-side sort; export as Excel, of the selected rows or to one's own email; Visitors with status, origin and the first device in the profile | TAGEX-13, TAGEX-26 |
+| `correo` | Without a domain of its own a brand sends as "<Brand> vía Tagex" from a fixed address; a sequence longer than 7 days is refused at publish; the 500/day cap; the "did you mean gmail.com?" hint | TAGEX-33 |
+
+Each demo has its own seed and its own fictional workspace (`tagexdemo-*`), and every
+seed takes `--cleanup`. The own-domain screen of TAGEX-33 is not shown: staging has no
+`RESEND_DOMAINS_API_KEY`, so it reads "unavailable".
 
 ## Environment
 
@@ -55,6 +62,16 @@ touch anything else.
 `bin/demo` runs the seed before `--check` walks the flow and again before
 recording, because walking the flow writes (it adds Tomás and Martina, claims
 Lucía's link and reissues Joaquín's).
+
+## Staging's Postgres sleeps every 5 minutes
+
+While these were recorded (2026-12-03), the staging Postgres had Railway's "App
+Sleeping" on: it was stopped and restarted every 5 minutes (at minute 3 and 8 of each
+5, ~25 s down), and any request in that window answered 500 (Prisma `57P01`). A run of
+`bin/demo` (target walk + recording, ~8 min) cannot fit between two restarts, so the
+videos were made in two steps, each started right after a restart: `bin/demo <slug>
+--check`, then the same stages without the target walk (narrate → seed → record.mjs →
+build.mjs → catalog → page). If sleeping is turned off, plain `bin/demo <slug>` works.
 
 ## Voice
 

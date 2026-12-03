@@ -363,6 +363,38 @@ página en la dirección que la nueva necesita libre. Se resolvió **renombrando
 vieja, no borrándola. Un seed idempotente tiene que poder recuperar el mundo sin
 destruir nada que no haya creado él.
 
+## Los silencios largos se llenan con algo que sirva
+
+Feedback de Federico sobre la demo de Agencias (Tagex, 2026-12-02): la voz gustó,
+pero había tramos de 8 a 14 s sin locución —mientras se tipeaba un formulario o
+se pasaba de paso en un asistente— y el video se sentía detenido.
+
+La regla: **cuando un tramo mudo pasa de ~4 s y hay algo útil para decir, se
+dice.** Qué está pasando o por qué importa: quién es la persona, qué se le está
+dando, qué cambió. El `say` va en el beat que **arranca** el tramo (el click que
+abre el formulario, el primer `type`), así la voz cubre lo que sigue. Los
+cortes de 2-3 s entre escenas no se tocan: son aire, no huecos.
+
+Lo que **no** vale es llenar con nada ("y ahora completa el formulario"): eso es
+describir el click, que ya está prohibido. Si no hay nada que decir, el tramo se
+acorta (menos campos tipeados, un `type` menos) en vez de narrarse.
+
+Para encontrarlos: los huecos entre cues del `demo.vtt` de la grabación anterior
+(todo hueco > 4 s es candidato).
+
+## Demos de un arreglo o una mejora: decí qué cambió, y a veces cómo era antes
+
+Cuando la demo muestra un fix o una mejora (no una funcionalidad nueva desde
+cero), la locución tiene que decir **qué cambió** —la mejora— y, cuando es
+prudente, **contrastarlo con cómo era antes**: *"Antes, el formulario le pedía
+al admin inventar una contraseña para cada persona; ahora cada uno elige la
+suya."* El "antes" se saca del mensaje del commit o de la card, nunca de la
+imaginación: si no está escrito en algún lado, no se dice.
+
+Con moderación: un "antes" por escena como mucho, en la escena donde el
+contraste es la noticia. Prudente quiere decir que no deja mal parado a un
+cliente ni expone un problema de seguridad que se arregló en silencio.
+
 ## Lo que dejó de ser un problema
 
 Vale conocerlas: si alguna vez ves el síntoma, es que algo del motor no corrió.

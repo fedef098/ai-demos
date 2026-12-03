@@ -87,6 +87,8 @@ scenes:
         awaits: users-row-any
       - click: add-user
         awaits: wizard-first-name
+        say: Antes, si ese email ya tenía cuenta en Tagex, el alta lo rechazaba.
+        voice: Antes, si ese email ya tenía cuenta en TagEx, el alta lo rechazaba.
       - type: { target: wizard-first-name, text: "Tomás" }
       - type: { target: wizard-last-name, text: "Ibarra" }
       - type: { target: wizard-email, text: "${TOMAS_EMAIL}" }
@@ -131,7 +133,7 @@ scenes:
         say: Carga el píxel de Meta de la cervecería, para medir sus campañas.
       - click: pixels-save
         awaits: pixels-saved
-        say: Lo guarda él mismo, sin pedirle nada a Carolina.
+        say: Lo guarda él mismo. Antes, los píxeles sólo los podía cargar un administrador.
 
   - id: alta-sin-password
     title: "Nadie le inventa la contraseña a otro"
@@ -148,13 +150,16 @@ scenes:
       - click: add-user
         awaits: wizard-first-name
       - type: { target: wizard-first-name, text: "Martina" }
+        say: Antes, el formulario le pedía a Carolina inventar una contraseña para cada persona.
       - type: { target: wizard-last-name, text: "Ruiz" }
       - type: { target: wizard-email, text: "${MARTINA_EMAIL}" }
+        say: Alcanza con su nombre y su email de trabajo.
       - highlight: wizard-signin-note
         say: "El formulario ya no pide contraseña: la va a elegir ella."
       - click: wizard-continue
         awaits: role-editor
       - click: role-editor
+        say: Le da el rol Editor, para que diseñe las experiencias de la marca.
       - click: wizard-continue
         awaits: wizard-create
       - click: wizard-create
@@ -197,19 +202,20 @@ scenes:
         say: Joaquín nunca activó su cuenta, y su link se perdió entre los mails.
       - click: add-user
         awaits: wizard-first-name
+        say: Carolina prueba sumarlo de nuevo, con el mismo email.
       - type: { target: wizard-first-name, text: "Joaquín" }
       - type: { target: wizard-last-name, text: "Sosa" }
       - type: { target: wizard-email, text: "${JOAQUIN_EMAIL}" }
+        say: Escribe los mismos datos que la vez anterior.
       - click: wizard-continue
         awaits: role-analista
       - click: role-analista
+        say: Antes, esto terminaba en dos avisos de error que no decían qué hacer.
       - click: wizard-continue
         awaits: wizard-create
       - click: wizard-create
         awaits: refusal-toast
-        say: "Volver a agregarlo no duplica nada: Tagex explica qué pasa y qué hacer."
-        # La voz leía "Tagex" con g de "gente" (Tajex): TagEx la fuerza dura.
-        voice: "Volver a agregarlo no duplica nada: TagEx explica qué pasa y qué hacer."
+        say: Ahora hay un solo aviso, que explica qué pasa y cómo seguir.
       - click: wizard-close
         awaits: row-joaquin-new-link
       - click: row-joaquin-new-link
@@ -233,6 +239,7 @@ scenes:
         awaits: row-tomas-role
         say: De vuelta en la lista, cada persona aparece con su rol real. Tomás, como Agencia.
       - highlight: row-tomas-role
+        say: Antes, todo el que no tenía uno de los roles de la lista figuraba como User.
       - click: row-tomas-edit
         awaits: wizard-locked-note
       - highlight: wizard-locked-note

@@ -474,6 +474,10 @@ barrera de seguridad. Los mismos checks tienen que correr en el PR.
 - [ ] Hay una escena con `objection: true` que muestra lo difícil.
 - [ ] Ningún subtítulo describe un click; todos dicen la consecuencia.
 - [ ] Ningún subtítulo pasa los 90 caracteres.
+- [ ] Ningún tramo mudo de más de ~4 s donde había algo útil para decir
+      (`references/lessons.md`, "Los silencios largos").
+- [ ] Si la demo muestra un arreglo o una mejora, la voz dice qué cambió y,
+      donde es prudente, cómo era antes (sacado del commit o la card).
 - [ ] Cada escena declara qué capacidades cubre (`covers:`), y el catálogo las
       reconoce (sin `covers` la demo no suma cobertura).
 - [ ] **Escuchaste la locución entera**: ningún nombre propio mal pronunciado.

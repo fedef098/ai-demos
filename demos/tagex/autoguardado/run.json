@@ -1,0 +1,52 @@
+{
+  "id": "autoguardado",
+  "title": "El email que alguien escribió y no envió ya no se pierde",
+  "promise": "El formulario de la experiencia guarda el email apenas la persona lo escribe, aunque nunca toque el botón; queda como contacto parcial, sin consentimiento, y las campañas no le escriben.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-03T02:56:42.668Z",
+  "commit": "765e8f7",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 109000,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 4569623,
+    "sha256": "3ca200ef14c08eea3bfbf36f8a2ff9ecacd0e602ab4fa8d5ae1f5860f7acb864"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "activar",
+      "title": "La marca decide guardar lo que la gente escribe",
+      "proves": "Interruptor por formulario en el editor, apagado por defecto, que se publica con la experiencia.",
+      "watch": "El texto del interruptor explica que es un contacto parcial, sin consentimiento, y que las campañas lo saltean.",
+      "startMs": 13,
+      "endMs": 30358
+    },
+    {
+      "id": "en-la-feria",
+      "title": "Escribe su email, y aunque se vaya, queda",
+      "proves": "Unos segundos después de dejar de escribir, el email queda guardado y el campo muestra un check.",
+      "watch": "El check aparece a los ~2,5 s de la última tecla. Ana nunca toca «Quiero sumarme».",
+      "startMs": 30358,
+      "endMs": 58957
+    },
+    {
+      "id": "en-clientes",
+      "title": "Aparece como contacto parcial",
+      "proves": "Clientes tiene un segmento «Partial leads» con quienes escribieron su contacto sin enviarlo.",
+      "watch": "Ana entra con su origen (la experiencia y el lote del stand). No figura en «Email consent».",
+      "startMs": 58957,
+      "endMs": 77294
+    },
+    {
+      "id": "sin-consentimiento",
+      "title": "Guardado, pero sin permiso para escribirle",
+      "proves": "Un contacto parcial no trae consentimiento de marketing, no entra en los segmentos de consentimiento ni en las campañas, y el recorrido lo marca como «escribió, no envió».",
+      "watch": "El recorrido dice «Typed contact details (not sent)», no un registro.",
+      "startMs": 77294,
+      "endMs": 109000
+    }
+  ]
+}

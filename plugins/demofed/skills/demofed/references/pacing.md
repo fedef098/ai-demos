@@ -183,6 +183,6 @@ targets antes, en 20 segundos y sin encoder de video.
 | Eterna, se hace pesada | Demasiadas escenas, o subtítulos de 90 caracteres en todas |
 | Se salta cosas | Falta `awaits`: el motor no espera la consecuencia |
 | Los clicks no se entienden | El elemento está fuera de viewport al hacer click: agregá un `scroll` antes |
-| Hay silencios largos raros | Un beat sin `say` después de uno largo: o le ponés texto o lo fusionás |
+| Hay silencios largos raros | Un tramo mudo de más de ~4 s (tipeo, pasos de un asistente): poné el `say` en el beat que lo arranca, con algo útil (ver lessons.md, "Los silencios largos"), o acortalo |
 | La voz dice mal un nombre | `voice:` en el beat, escrito como se pronuncia; el subtítulo no cambia |
 | La voz va adelantada o atrasada | No debería poder pasar: revisá que `narrate.mjs` haya corrido antes de `record.mjs` |
