@@ -93,3 +93,9 @@ capabilities:
   - id: digital-historial
     title: The units panel shows each unit, its owner and its ownership history
     priority: high
+  - id: digital-qr-experiencia
+    title: An experience generates its own QR in one click, with no tag batch
+    priority: high
+  - id: digital-unidades-por-qr
+    title: The tag detail lists the units delivered from that QR
+    priority: medium

@@ -226,7 +226,12 @@ async function main() {
     for (const b of demo.scenes.flatMap((sc) => sc.beats)) {
       if (b.as) asNow = b.as;
       const person = demo.cast.find((c) => c.as === asNow);
-      if (b.go && deviceOf(person)) phoneGos.push({ person, url: new URL(await expandVars(b.go), baseURL) });
+      if (!b.go || !deviceOf(person)) continue;
+      // A variable the demo itself creates on camera (a QR made mid-scene) does
+      // not exist yet: warm the app's origin instead of waiting for it.
+      const vars = seedVars();
+      const late = [...String(b.go).matchAll(/\$\{([A-Z0-9_]+)\}/g)].some((m) => !(vars[m[1]] ?? process.env[m[1]]));
+      phoneGos.push({ person, url: late ? new URL(baseURL) : new URL(expand(b.go), baseURL) });
     }
     if (phoneGos.length) {
       const { person } = phoneGos[0];

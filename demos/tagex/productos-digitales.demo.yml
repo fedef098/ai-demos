@@ -30,7 +30,7 @@ intake:
     - Textos del panel en español (el espacio de la demo usa el pack genérico en inglés)
   environment: >
     Preview de Tagex (https://tagex-preview.clawdio.adavance.com, k3s namespace
-    tagex-preview), porque TAGEX-8 todavía no está en staging. El seed crea de cero el
+    tagex-preview), (TAGEX-8 también está en staging; la semilla corre ahí con DEMO_TARGET=staging). El seed crea de cero el
     espacio ficticio «La Segunda (demo)» con Lucía Benítez (admin, marketing), dos
     productos físicos, el cupón L2ARENA20, el producto digital «Descuento L2 Arena» con
     cupo 500 y 11 unidades ya entregadas (para que la de Martina sea la #0012), y la
@@ -68,7 +68,7 @@ world:
   seed: ./seeds/productos-digitales.mjs
   assert:
     - El espacio «La Segunda (demo)» existe con Lucía (admin), dos productos físicos y el digital «Descuento L2 Arena» (cupón L2ARENA20, cupo 500, 11 unidades entregadas)
-    - La experiencia «L2 Arena · Show» está publicada con su QR
+    - La experiencia «L2 Arena · Show» está publicada, todavía sin QR
     - Martina no existe
 
 hide:
@@ -114,6 +114,25 @@ scenes:
       - type: { target: delivery-max-units, text: "500" }
         say: Y le pone un cupo. Quinientas unidades, ni una más.
 
+  - id: qr-propio
+    title: "El QR sale de la experiencia"
+    proves: Para entregar un producto digital no hace falta crear un lote; la experiencia genera su propio QR en un clic.
+    covers: [digital-qr-experiencia]
+    watch: El botón QR en el editor de la experiencia, y el QR con su link listo para proyectar.
+    beats:
+      - as: lucia
+        go: /experiences/editor/tagexdemo-l2-arena-show
+        awaits: experience-qr-button
+        say: Para el show no necesita armar un lote de etiquetas.
+      - click: experience-qr-button
+        awaits: experience-qr-create
+        say: La experiencia tiene su propio QR.
+      - click: experience-qr-create
+        awaits: experience-qr-dialog-qr
+        say: Lo genera con un clic,
+      - highlight: experience-qr-dialog-qr
+        say: y lo descarga para proyectarlo en la pantalla.
+
   - id: en-el-show
     title: "Escanea el QR y se lleva la suya"
     proves: La persona deja su email y recibe su propia unidad numerada, con su código.
@@ -123,7 +142,7 @@ scenes:
       - as: martina
         go: ${L2_TAG}
         awaits: exp-digital-email
-        say: En el show, la pantalla proyecta un QR. Martina lo escanea.
+        say: En el show, la pantalla proyecta ese QR. Martina lo escanea.
       - type: { target: exp-digital-email, text: "${MARTINA_EMAIL}" }
         say: Deja su email.
       - click: exp-digital-claim
@@ -165,3 +184,17 @@ scenes:
       - highlight: units-sheet-0012
         say: Antes era un código compartido que se repartía sin control.
       - say: Ahora cada descuento tiene dueño y su historia.
+
+  - id: por-qr
+    title: "Qué salió por cada QR"
+    proves: El detalle del QR muestra las unidades que se entregaron desde él.
+    covers: [digital-unidades-por-qr]
+    watch: La sección de unidades entregadas en el detalle del tag, con la #0012 de Martina.
+    beats:
+      - go: /batches/${L2_QR_BATCH}?tab=tags
+        awaits: qr-tag-row
+        say: Y en el QR mismo,
+      - click: qr-tag-row
+        awaits: tag-digital-units
+      - highlight: tag-digital-units
+        say: se ve cada unidad que salió por él. Doce, con su dueño y su hora.

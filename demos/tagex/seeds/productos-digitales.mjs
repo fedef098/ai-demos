@@ -121,8 +121,8 @@ await p.digitalProductSettings.create({ data: { productId: product.id, tenantId:
 const content = P.content;
 content.nodes.pages[0].entries.find((e) => e.id === P.block).productId = product.id;
 await p.contentNode.create({ data: { id: P.node, tenantId: P.tenant, title: content.title, content: JSON.stringify(content), published: true } });
-await p.tagBatch.create({ data: { id: P.batch, tenantId: P.tenant, userId: user.id, name: "Pantalla L2 Arena", amountOfTags: 1, contentNodeId: P.node, productId: product.id } });
-await p.tagBatchItem.create({ data: { id: P.item, tagBatchId: P.batch } });
+// No tag batch: Lucía creates the experience's own QR on camera (TAGEX-8). The
+// earlier units get attached to that QR by the watcher below once it exists.
 
 let serial = 0;
 for (const c of P.prior) {
@@ -132,7 +132,7 @@ for (const c of P.prior) {
   const iss = await p.couponIssuance.create({ data: { couponId: coupon.id, tenantId: P.tenant, email: c.email, issuedAt: when, createdAt: when } });
   const unit = await p.digitalUnit.create({ data: {
     publicId: crypto.randomBytes(16).toString("base64url"), tenantId: P.tenant, productId: product.id, serial,
-    deliveryMethod: "coupon", contactId: contact.id, ownerEmail: c.email, tagBatchItemId: P.item, contentNodeId: P.node,
+    deliveryMethod: "coupon", contactId: contact.id, ownerEmail: c.email, tagBatchItemId: null, contentNodeId: P.node,
     blockId: P.block, claimedAt: when, createdAt: when, couponIssuanceId: iss.id,
   } });
   await p.digitalUnitEvent.createMany({ data: [
@@ -148,7 +148,34 @@ const token = await new SignJWT({ userId: user.id, tenantId: P.tenant, email: a.
 out({ token });
 `;
 
+// The QR is created on camera, so its URL does not exist when the seed runs. A
+// detached copy of this script waits for it (up to 10 min), attaches the earlier
+// units to that tag (they were claimed from the same screen) and hands the phone
+// its URL through DEMO_VARS; the recorder waits for a late variable.
+const WATCH = `
+const b = await p.tagBatch.findFirst({ where: { tenantId: P.tenant, contentNodeId: P.node, experienceQr: true, deletedAt: null }, select: { id: true, items: { select: { id: true }, take: 1 } } });
+if (!b || !b.items.length) { out({ ready: false }); return; }
+await p.digitalUnit.updateMany({ where: { tenantId: P.tenant, contentNodeId: P.node, tagBatchItemId: null, serial: { lte: P.priorCount } }, data: { tagBatchItemId: b.items[0].id } });
+out({ ready: true, batch: b.id, item: b.items[0].id });
+`;
+
+async function watchQr() {
+  const params = { tenant: TENANT.id, node: NODE, priorCount: PRIOR_UNITS };
+  const deadline = Date.now() + 10 * 60e3;
+  while (Date.now() < deadline) {
+    let r = null;
+    try { r = previewRun(WATCH, params); } catch { r = null; }
+    if (r?.ready) {
+      setVar("L2_TAG", `${base.origin}/experience/${r.item}?inApp=1`);
+      setVar("L2_QR_BATCH", r.batch);
+      return;
+    }
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+}
+
 async function main() {
+  if (process.argv.includes("--watch-qr")) return watchQr();
   const params = { emails: [mail(ADMIN.who), mail(VISITOR), ...PRIOR.map((c) => c.email)], tenant: TENANT.id };
   if (process.argv.includes("--cleanup")) {
     previewRun(`${WIPE}\nout({ ok: true });`, params);
@@ -177,9 +204,12 @@ async function main() {
   // `?inApp=1` keeps the "Abrir en la app de Tagex" prompt off camera: it is the
   // app's own signal that the page is already inside the app, and the only thing
   // it changes on the public page is that prompt (OpenInAppInterstitial).
-  setVar("L2_TAG", `${base.origin}/experience/${ITEM}?inApp=1`);
+  // L2_TAG / L2_QR_BATCH come from the watcher, once Lucía has created the QR.
+  const { spawn } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  spawn(process.execPath, [fileURLToPath(import.meta.url), "--watch-qr"], { detached: true, stdio: "ignore", env: process.env }).unref();
   setVar("MARTINA_EMAIL", mail(VISITOR));
-  console.log(`✓ productos-digitales: ${TENANT.name} (Lucía, 2 físicos, «Descuento L2 Arena» con ${PRIOR_UNITS} de ${MAX_UNITS} entregadas, la experiencia del show con su QR) listo en el preview`);
+  console.log(`✓ productos-digitales: ${TENANT.name} (Lucía, 2 físicos, «Descuento L2 Arena» con ${PRIOR_UNITS} de ${MAX_UNITS} entregadas, la experiencia del show, todavía sin QR) listo en el preview`);
 }
 
 main().catch((e) => {
