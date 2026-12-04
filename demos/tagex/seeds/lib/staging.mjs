@@ -68,13 +68,13 @@ export function setVar(name, value) {
   appendFileSync(file, `${name}=${value}\n`, { mode: 0o600 });
 }
 
-export function writeState(file, cookies) {
+export function writeState(file, cookies, localStorage = []) {
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const state = {
     cookies: cookies.map(({ name, value, expires }) => ({
       name, value, domain: base.hostname, path: "/", expires, httpOnly: true, secure: true, sameSite: "Lax",
     })),
-    origins: [],
+    origins: localStorage.length ? [{ origin: base.origin, localStorage }] : [],
   };
   writeFileSync(file, JSON.stringify(state), { mode: 0o600 });
   chmodSync(file, 0o600);

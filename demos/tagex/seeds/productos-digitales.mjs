@@ -1,4 +1,4 @@
-// Seed of the `productos-digitales` demo (TAGEX-8). Idempotent, PREVIEW ONLY
+// Seed of the `productos-digitales` demo (TAGEX-8). Idempotent, preview by default, staging with DEMO_TARGET=staging
 // (TAGEX-8 is not on staging yet; see ../README.md).
 //
 //   node demos/tagex/seeds/productos-digitales.mjs            rebuilds the world from scratch
@@ -27,7 +27,13 @@
 // products, units, coupons, experiences, tags, contacts and sessions).
 
 import { join } from "node:path";
-import { base, previewRun, setVar, STATE_DIR, writeState } from "./lib/preview.mjs";
+// DEMO_TARGET=staging runs the same seed inside staging's `app` service instead
+// of the preview pod (same Prisma body, different transport).
+const lib = process.env.DEMO_TARGET === "staging"
+  ? await import("./lib/staging.mjs")
+  : await import("./lib/preview.mjs");
+const { base, setVar, STATE_DIR, writeState } = lib;
+const previewRun = lib.previewRun ?? lib.stagingRun;
 
 const mail = (who) => `federicofiorottowork+tagexdemo-${who}+test@gmail.com`;
 const TENANT = { id: "tagexdemo-la-segunda", name: "La Segunda (demo)" };
