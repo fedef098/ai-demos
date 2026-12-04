@@ -32,3 +32,7 @@ targets:
   # estaba visible y dejaba navegar antes de que terminara el POST del cierre.
   req-gone:          'body:not(:has([role="dialog"])):not(:has(li:has-text("Bajar el resultado del importador en Excel"))) h1:has-text("Pendientes")'
   closed-see-how:    'li:has-text("Bajar el resultado del importador en Excel") button:has-text("Ver cómo quedó")'
+  # El aviso de «Resuelta en» arriba del video (efetrack b68650a): el video
+  # abre en 0:00 y el segundo queda marcado.
+  resolved-mark:     '[role="dialog"] [data-testid="resolved-mark"]'
+  mark-jump:         '[role="dialog"] [data-testid="resolved-mark"] button'

@@ -1,165 +1,169 @@
 WEBVTT
 
 1
-00:00:00.026 --> 00:00:02.848
+00:00:00.020 --> 00:00:02.792
 Camila terminó la exportación a Excel que
 
 2
-00:00:02.848 --> 00:00:04.638
+00:00:02.792 --> 00:00:04.556
 pidió Transportes del Sur.
 
 3
-00:00:06.021 --> 00:00:09.272
+00:00:05.916 --> 00:00:09.166
 Antes, la tarea se cerraba y el video que lo
 
 4
-00:00:09.272 --> 00:00:12.174
+00:00:09.166 --> 00:00:12.070
 probaba quedaba perdido en el timeline.
 
 5
-00:00:12.174 --> 00:00:14.520
+00:00:12.070 --> 00:00:14.455
 Ahora, desde el menú de la tarea,
 
 6
-00:00:14.520 --> 00:00:16.884
+00:00:14.455 --> 00:00:16.857
 vincula el video que la resuelve.
 
 7
-00:00:16.884 --> 00:00:19.342
+00:00:16.857 --> 00:00:19.315
 Aparecen los videos del proyecto,
 
 8
-00:00:19.342 --> 00:00:21.576
+00:00:19.315 --> 00:00:21.548
 primero los del mismo cliente.
 
 9
-00:00:22.585 --> 00:00:26.258
+00:00:22.562 --> 00:00:26.233
 Elige el video. El selector ya sabe que dura
 
 10
-00:00:26.258 --> 00:00:27.690
+00:00:26.233 --> 00:00:27.662
 treinta segundos.
 
 11
-00:00:27.691 --> 00:00:31.120
+00:00:27.663 --> 00:00:31.050
 Al mover la barra, el cuadro salta a ese
 
 12
-00:00:31.120 --> 00:00:34.491
+00:00:31.050 --> 00:00:34.363
 segundo. Ahí recién se está exportando.
 
 13
-00:00:34.491 --> 00:00:37.299
+00:00:34.363 --> 00:00:37.061
 En el segundo veinte ya se ve el Excel
 
 14
-00:00:37.299 --> 00:00:40.625
+00:00:37.061 --> 00:00:40.257
 descargado. Eso es lo que va a ver el equipo.
 
 15
-00:00:41.630 --> 00:00:44.940
+00:00:41.263 --> 00:00:44.530
 Si escribe un momento después del final,
 
 16
-00:00:44.940 --> 00:00:48.084
+00:00:44.530 --> 00:00:47.635
 avisa: el video dura treinta segundos.
 
 17
-00:00:48.084 --> 00:00:51.582
+00:00:47.635 --> 00:00:51.259
 Vuelve al veinte, y la tarea se cierra en el
 
 18
-00:00:51.582 --> 00:00:52.456
+00:00:51.259 --> 00:00:52.166
 mismo paso.
 
 19
-00:00:52.457 --> 00:00:56.187
+00:00:52.166 --> 00:00:55.986
 La tarea queda hecha, con «Resuelta en» y el
 
 20
-00:00:56.187 --> 00:00:59.090
+00:00:55.986 --> 00:00:58.959
 segundo, a la vista en el tablero.
 
 21
-00:01:00.096 --> 00:01:03.024
+00:00:59.966 --> 00:01:02.941
 Quien abra la tarea ve en qué video se
 
 22
-00:01:03.024 --> 00:01:05.028
+00:01:02.941 --> 00:01:04.977
 resolvió y en qué momento.
 
 23
-00:01:05.029 --> 00:01:08.606
-Un clic, y el video arranca justo donde se ve
+00:01:04.977 --> 00:01:07.861
+Un clic, y el video se abre ahí mismo,
 
 24
-00:01:08.606 --> 00:01:09.560
-funcionando.
+00:01:07.861 --> 00:01:11.432
+desde el principio, para entender cómo se llega.
 
 25
-00:01:10.951 --> 00:01:14.603
-Se abre ahí mismo, sin salir de la tarea.
+00:01:12.001 --> 00:01:15.143
+Arriba avisa que en el segundo veinte se ve
 
 26
-00:01:14.604 --> 00:01:16.941
-Y arranca en el segundo veinte,
+00:01:15.143 --> 00:01:18.232
+resuelta, así sabe dónde prestar atención.
 
 27
-00:01:16.941 --> 00:01:18.979
-con el Excel ya descargado.
+00:01:18.232 --> 00:01:20.349
+Y si ya sabe de qué se trata,
 
 28
-00:01:22.490 --> 00:01:25.772
-En Pendientes sigue abierto el pedido que hizo
+00:01:20.349 --> 00:01:22.684
+salta directo al segundo veinte.
 
 29
-00:01:25.772 --> 00:01:27.991
-Martín, de Transportes del Sur.
+00:01:26.194 --> 00:01:29.427
+En Pendientes sigue abierto el pedido que hizo
 
 30
-00:01:28.572 --> 00:01:31.832
-Pero ya muestra de qué tarea salió y en qué
+00:01:29.427 --> 00:01:31.622
+Martín, de Transportes del Sur.
 
 31
-00:01:31.832 --> 00:01:33.441
-video quedó resuelta.
+00:01:32.193 --> 00:01:35.452
+Pero ya muestra de qué tarea salió y en qué
 
 32
-00:01:33.441 --> 00:01:36.227
-Al cerrarlo, el video de la tarea viene
+00:01:35.452 --> 00:01:37.058
+video quedó resuelta.
 
 33
-00:01:36.227 --> 00:01:39.013
-sugerido. No hay que buscarlo de nuevo.
+00:01:37.058 --> 00:01:39.884
+Al cerrarlo, el video de la tarea viene
 
 34
-00:01:39.013 --> 00:01:41.868
-El pedido se cierra con su prueba.
+00:01:39.884 --> 00:01:42.709
+sugerido. No hay que buscarlo de nuevo.
 
 35
-00:01:42.886 --> 00:01:46.592
-Entre los cerrados, el pedido lleva directo a
+00:01:42.709 --> 00:01:45.561
+El pedido se cierra con su prueba.
 
 36
-00:01:46.592 --> 00:01:47.504
-cómo quedó.
+00:01:46.571 --> 00:01:50.341
+Entre los cerrados, el pedido lleva directo a
 
 37
-00:01:47.504 --> 00:01:50.212
-Cualquiera del equipo, o el cliente,
+00:01:50.341 --> 00:01:51.275
+cómo quedó.
 
 38
-00:01:50.212 --> 00:01:52.997
-ve la prueba sin preguntarle a nadie.
+00:01:51.275 --> 00:01:54.022
+Cualquiera del equipo, o el cliente,
 
 39
-00:01:54.377 --> 00:01:58.588
-Antes, eso era buscar el video y adivinar el minuto.
+00:01:54.022 --> 00:01:56.859
+ve la prueba sin preguntarle a nadie.
 
 40
-00:01:58.588 --> 00:02:02.493
-Ahora cada tarea y cada pedido cerrado llevan
+00:01:58.244 --> 00:02:02.465
+Antes, eso era buscar el video y adivinar el minuto.
 
 41
-00:02:02.493 --> 00:02:03.371
+00:02:02.465 --> 00:02:06.303
+Ahora cada tarea y cada pedido cerrado llevan
+
+42
+00:02:06.303 --> 00:02:07.167
 su prueba.

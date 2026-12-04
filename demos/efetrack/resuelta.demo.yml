@@ -116,21 +116,21 @@ scenes:
 
   - id: detalle
     title: "Desde la tarea, la prueba a un clic"
-    proves: El detalle de la tarea lista dónde se resolvió y abre el video justo en ese segundo.
+    proves: El detalle de la tarea lista dónde se resolvió y abre el video desde el principio, con el segundo marcado como aviso.
     covers: [resuelta-detalle]
-    watch: «Ver» abre el video ahí mismo, en el 0:20, sin salir de la tarea.
+    watch: «Ver» abre el video ahí mismo, en el 0:00; arriba dice «Se ve resuelta en 0:20» y la marca está en la barra.
     beats:
       - click: row-title
         awaits: editor-resolved
         say: Quien abra la tarea ve en qué video se resolvió y en qué momento.
       - click: editor-watch
-        awaits: video-modal
-        say: Un clic, y el video arranca justo donde se ve funcionando.
-      - highlight: video-modal
-        say: Se abre ahí mismo, sin salir de la tarea.
-      - highlight: video-modal
-        say: Y arranca en el segundo veinte, con el Excel ya descargado.
-        wait: 1s
+        awaits: resolved-mark
+        say: Un clic, y el video se abre ahí mismo, desde el principio, para entender cómo se llega.
+      - highlight: resolved-mark
+        say: Arriba avisa que en el segundo veinte se ve resuelta, así sabe dónde prestar atención.
+      - click: mark-jump
+        say: Y si ya sabe de qué se trata, salta directo al segundo veinte.
+        wait: 2s
       - press: Escape
       - press: Escape
 
@@ -156,15 +156,15 @@ scenes:
   - id: cierre
     title: "Cerrado, y con el cómo quedó a mano"
     hold: 3s
-    proves: Un pendiente cerrado lleva a «Ver cómo quedó», que abre el video en el segundo exacto.
+    proves: Un pendiente cerrado lleva a «Ver cómo quedó», que abre el video con el segundo marcado.
     covers: [resuelta-pendientes]
-    watch: En Cerrados, «Ver cómo quedó» abre el video en el 0:20.
+    watch: En Cerrados, «Ver cómo quedó» abre el video con el aviso del 0:20 arriba.
     beats:
       - go: /tasks?closed=1
         awaits: closed-see-how
         say: Entre los cerrados, el pedido lleva directo a cómo quedó.
       - click: closed-see-how
-        awaits: video-modal
+        awaits: resolved-mark
         say: Cualquiera del equipo, o el cliente, ve la prueba sin preguntarle a nadie.
       - highlight: video-modal
         say: Antes, eso era buscar el video y adivinar el minuto.
