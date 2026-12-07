@@ -102,6 +102,7 @@ const mods = await p.tenantModule.findMany({ where: { tenantId: P.modulesFrom },
 const role = await p.role.findFirst({ where: { tenantId: null, slug: "admin-role" }, select: { id: true, rank: true } });
 await p.tenant.create({ data: { id: P.tenant, name: P.tenantName, slug: P.tenant, planSlug: src.planSlug, presetId: src.presetId, presetVersion: src.presetVersion } });
 await p.tenantModule.createMany({ data: mods.map((m) => ({ ...m, tenantId: P.tenant, reason: "tagex demo seed" })) });
+await copyCategories(P.modulesFrom, P.tenant);
 const a = P.admin;
 const user = await p.user.create({ data: {
   fullName: a.first + " " + a.last, firstName: a.first, lastName: a.last, email: a.email,
