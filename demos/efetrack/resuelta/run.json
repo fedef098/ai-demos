@@ -3,16 +3,16 @@
   "title": "Cada tarea resuelta lleva al video donde se ve resuelta",
   "promise": "Cuando una tarea se resuelve, el video que lo prueba queda vinculado al segundo exacto, y cualquiera lo ve desde la tarea o desde el pedido del cliente.\n",
   "product": "efetrack",
-  "recordedAt": "2026-12-03T14:22:51.708Z",
-  "commit": "57b8f41",
+  "recordedAt": "2026-12-04T13:21:28.493Z",
+  "commit": "3681a4b",
   "baseUrl": "https://efetrack.adavance.com",
-  "durationMs": 129400,
+  "durationMs": 133200,
   "video": {
     "file": "demo.mp4",
     "poster": "poster.jpg",
     "narrated": true,
-    "bytes": 4669072,
-    "sha256": "68b4ed4dcba45b4ea6b340003c15ac906281e707b54428ddfbde8cfda7b94622"
+    "bytes": 4621892,
+    "sha256": "190e70a6dc1679ee3a4be5c899f5d54a4579416e97ebb5978cce671a3c514e03"
   },
   "usedFixtures": [],
   "scenes": [
@@ -21,48 +21,48 @@
       "title": "La tarea está hecha, y la prueba está en un video",
       "proves": "Desde el menú de la tarea, en el tablero, se vincula el video que la resuelve.",
       "watch": "El texto del menú es corto a propósito («Vincular video»), para que no se corte.",
-      "startMs": 10,
-      "endMs": 22584
+      "startMs": 5,
+      "endMs": 22556
     },
     {
       "id": "momento",
       "title": "El segundo exacto, mirando el video",
       "proves": "El selector muestra el video, sabe cuánto dura y salta al cuadro del segundo elegido.",
       "watch": "La barra va de 0 a 0:30, que es lo que dura ESE video; el cuadro cambia al moverla.",
-      "startMs": 22584,
-      "endMs": 41629
+      "startMs": 22556,
+      "endMs": 41261
     },
     {
       "id": "fuera-de-rango",
       "title": "Un momento que no existe, no entra",
       "proves": "Un momento después del final del video se rechaza con la duración real.",
       "watch": "El aviso dice cuánto dura el video; no deja guardar un vínculo que lleva a la nada.",
-      "startMs": 41629,
-      "endMs": 60094
+      "startMs": 41261,
+      "endMs": 59965
     },
     {
       "id": "detalle",
       "title": "Desde la tarea, la prueba a un clic",
-      "proves": "El detalle de la tarea lista dónde se resolvió y abre el video justo en ese segundo.",
-      "watch": "«Ver» abre el video ahí mismo, en el 0:20, sin salir de la tarea.",
-      "startMs": 60094,
-      "endMs": 82489
+      "proves": "El detalle de la tarea lista dónde se resolvió y abre el video desde el principio, con el segundo marcado como aviso.",
+      "watch": "«Ver» abre el video ahí mismo, en el 0:00; arriba dice «Se ve resuelta en 0:20» y la marca está en la barra.",
+      "startMs": 59965,
+      "endMs": 86192
     },
     {
       "id": "pendientes",
       "title": "El pedido del cliente sabe que ya está resuelto",
       "proves": "En Pendientes, el pedido muestra su tarea y dónde se resolvió; al cerrarlo, el video viene sugerido.",
       "watch": "El pedido de Martín muestra «Tarea DEMO-3 · Resuelta en … (0:20)»; el cierre propone ese video.",
-      "startMs": 82489,
-      "endMs": 102876
+      "startMs": 86192,
+      "endMs": 106570
     },
     {
       "id": "cierre",
       "title": "Cerrado, y con el cómo quedó a mano",
-      "proves": "Un pendiente cerrado lleva a «Ver cómo quedó», que abre el video en el segundo exacto.",
-      "watch": "En Cerrados, «Ver cómo quedó» abre el video en el 0:20.",
-      "startMs": 102876,
-      "endMs": 129400
+      "proves": "Un pendiente cerrado lleva a «Ver cómo quedó», que abre el video con el segundo marcado.",
+      "watch": "En Cerrados, «Ver cómo quedó» abre el video con el aviso del 0:20 arriba.",
+      "startMs": 106570,
+      "endMs": 133200
     }
   ]
 }

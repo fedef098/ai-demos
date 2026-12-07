@@ -22,7 +22,7 @@ $(t 'C-0002        Distribuidora Norte SRL         30-70987654-3     02/12' $F 0
 $(t 'C-0003        Lácteos del Valle SA            30-69876543-9     01/12' $F 0x374151 20 88 372)
 $(t 'C-0004        Agroinsumos Pampa SRL           33-71122334-9     01/12' $F 0x374151 20 88 412)
 drawbox=x=900:y=128:w=300:h=60:color=0x0f766e:t=fill:enable='gte(t,8)'
-$(t 'Exportar a Excel' $FB white 26 950 144 'gte(t,8)')
+$(t 'Exportar a Excel' $FB white 26 '900+(300-text_w)/2' '128+(60-text_h)/2' 'gte(t,8)')
 drawbox=x=896:y=124:w=308:h=68:color=0xf59e0b:t=4:enable='between(t,11,14)'
 drawbox=x=72:y=470:w=1136:h=150:color=0xf1f5f9:t=fill:enable='between(t,13,19.99)'
 $(t 'Generando resultado-importacion.xlsx…' $F 0x334155 26 110 530 'between(t,13,19.99)')

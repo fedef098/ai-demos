@@ -69,6 +69,7 @@ const roles = Object.fromEntries((await p.role.findMany({ where: { tenantId: nul
 for (const t of P.workspaces) {
   await p.tenant.create({ data: { id: t.id, name: t.name, slug: t.id, planSlug: src.planSlug, presetId: src.presetId, presetVersion: src.presetVersion } });
   await p.tenantModule.createMany({ data: mods.map((m) => ({ ...m, tenantId: t.id, reason: "tagex demo seed" })) });
+  await copyCategories(P.modulesFrom, t.id);
 }
 const ids = {};
 for (const u of P.people) {

@@ -40,6 +40,17 @@ const crypto = require("node:crypto");
 const P = ${JSON.stringify(params)};
 const p = new PrismaClient();
 const out = (v) => console.log("RESULT " + JSON.stringify(v));
+// A workspace the product provisions starts with the 7 DEFAULT_CATEGORIES of
+// @tagex/db (seedTenant / createDefaultCategories). This script runs in the
+// app's standalone image, which has no TS sources to import that list from, so
+// a demo workspace copies the categories of its modules source tenant (made by
+// seedTenant) instead of repeating the list. Without them the product wizard
+// cannot create a product: a category is required.
+const copyCategories = async (from, to) => {
+  const cats = await p.category.findMany({ where: { tenantId: from, deletedAt: null }, select: { slug: true, name: true } });
+  if (cats.length === 0) throw new Error("the modules source tenant has no categories to copy");
+  await p.category.createMany({ data: cats.map((c) => ({ ...c, tenantId: to })) });
+};
 (async () => {
   try { ${body} } finally { await p.$disconnect(); }
 })().catch((e) => { console.log("ERROR " + String(e && e.message || e).replace(/postgres(ql)?:\\/\\/\\S+/g, "<db>").slice(0, 600)); process.exit(1); });
