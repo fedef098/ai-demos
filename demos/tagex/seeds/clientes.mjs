@@ -82,6 +82,7 @@ const role = await p.role.findFirst({ where: { tenantId: null, slug: "admin-role
 const T = P.tenant;
 await p.tenant.create({ data: { id: T, name: P.tenantName, slug: T, planSlug: src.planSlug, presetId: src.presetId, presetVersion: src.presetVersion } });
 await p.tenantModule.createMany({ data: mods.map((m) => ({ ...m, tenantId: T, reason: "tagex demo seed" })) });
+await copyCategories(P.modulesFrom, T);
 const a = P.admin;
 const user = await p.user.create({ data: { fullName: a.first + " " + a.last, firstName: a.first, lastName: a.last, email: a.email,
   hashedPassword: "demo-no-login-" + crypto.randomBytes(24).toString("hex"), emailConfirmed: true, rank: role.rank, tenantId: T } });
