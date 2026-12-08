@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: videos
+product: efetrack
+archetype: custom
+title: Ningún video queda sin mirar
+titleCard: false
+promise: >
+  efetrack avisa qué videos nadie revisó, los transcribe solo y deja buscar lo que
+  se dijo en ellos, abriendo el video justo en ese segundo.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-07) para las funcionalidades del commit 0aa8e04:
+    el equipo interno (devs y POs que ya usan efetrack). Se da por sabido qué es
+    una card, un update y el timeline; se cuenta qué cambia en su día a día.
+  in:
+    - La pestaña «Videos sin revisar» en Pendientes, con su contador y la antigüedad
+    - La transcripción que se genera sola al subir un video (ElevenLabs)
+    - Buscar con Cmd+K una frase dicha en un video y abrirlo en ese segundo
+    - Que un visto bueno de otra persona saca el video de la lista
+  out:
+    - "Las secciones automáticas: necesitan ANTHROPIC_API_KEY, que todavía no está"
+    - "Métricas y resumen semanal: van en la demo «seguimiento»"
+    - "Comentar el video: avisa por Slack, así que no se hace en cámara"
+  environment: >
+    Producción (https://efetrack.adavance.com): no hay staging; Federico eligió un
+    proyecto de demo sembrado. El seed crea «Logística Sur» (slug demo), su cliente
+    Transportes del Sur, a Lucía (PO, MEMBER sólo de ese proyecto) y a Camila (dev),
+    y sube por la API real tres videos con voz; el job de producción los transcribe
+    de verdad antes de grabar. `--cleanup` borra todo.
+  approved_by: "Federico (dueño de producto), 2026-12-07: guiones aprobados tal cual; Slack como vista del mensaje"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucia
+    name: Lucía Ferraro
+    context: PO de Logística Sur. Camila y el equipo le suben videos de lo que van terminando, y ella tiene que mirarlos.
+    auth: { via: storageState, file: ./seeds/.state/lucia.json }
+
+world:
+  seed: ./seeds/novedades.mjs
+  assert:
+    - tres videos de Camila en Transportes del Sur, de hace 2, 4 y 6 días, sin visto bueno de nadie
+    - uno de ellos con un comentario de la propia Camila (que no cuenta como revisión)
+    - "«Exportar a Excel desde el importador» con voz, transcripto por el job: a los 0:20 se dice «hoja de errores»"
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  # La descripción del proyecto ficticio lleva la marca [efetrackdemo] que exige el seed.
+  # Sólo la de la página del proyecto (gap-5); la de Métricas (gap-6) se ve.
+  - 'div.gap-5 > div.mb-5 div.min-w-0 > p'
+
+scenes:
+  - id: lista
+    title: "Los videos que nadie miró, en un lugar"
+    proves: Pendientes tiene una pestaña con los videos que nadie más que su autor aprobó o comentó.
+    covers: [videos-sin-revisar]
+    watch: El contador está en la pestaña; la lista arranca por el que más espera.
+    beats:
+      - as: lucia
+        go: /tasks
+        awaits: tab-videos
+        say: Lucía es la PO de Logística Sur. El equipo le sube videos de lo que va terminando.
+      - click: tab-videos
+        awaits: unreviewed-list
+        say: Antes, un video subido se perdía en el timeline hasta que alguien preguntaba.
+      - highlight: unreviewed-list
+        say: Ahora Pendientes junta los que nadie revisó, empezando por el que más espera.
+      - highlight: row-comentado
+        say: Si sólo comentó quien lo subió, sigue en la lista. Eso no es una revisión.
+
+  - id: transcripcion
+    title: "Se transcribe solo, al subirlo"
+    proves: Un video nuevo queda transcripto sin que nadie cargue nada, con cada línea en su segundo.
+    covers: [transcripcion-automatica]
+    watch: Nadie escribió esta transcripción; la generó efetrack minutos después de la subida.
+    beats:
+      - click: row-excel
+        awaits: video-card
+        say: Abre el más viejo, la exportación a Excel que hizo Camila.
+      - click: btn-theater
+        awaits: tab-transcript
+        say: Lo mira en grande, con el panel de observaciones al costado.
+      - click: tab-transcript
+        awaits: transcript-lines
+        say: Ya tiene la transcripción, y nadie la escribió. efetrack la genera sola al subirlo.
+        voice: Ya tiene la transcripción, y nadie la escribió. Efe-trac la genera sola al subirlo.
+      - highlight: transcript-lines
+        say: Cada línea está en su segundo, así que se puede leer antes de darle play.
+      - press: Escape
+
+  - id: buscar
+    title: "Buscar lo que se dijo, y llegar a ese segundo"
+    proves: El buscador encuentra frases dichas en los videos y abre el video en ese momento.
+    covers: [buscar-en-videos]
+    watch: El resultado dice el segundo (0:20) y el pedazo de lo que se dice.
+    beats:
+      - go: /tasks
+        awaits: tab-videos
+        say: Una semana después, alguien pregunta dónde se mostró la hoja de errores.
+      - press: Control+k
+        awaits: palette
+        say: Nadie se acuerda en qué video estaba.
+      - type: { target: palette-input, text: "hoja de errores" }
+        awaits: moment-hit
+        say: El buscador ahora encuentra lo que se dice dentro de los videos.
+      - click: moment-hit
+        awaits: video-playing
+        say: Y abre el video justo en el segundo en que se dice.
+        wait: 2s
+
+  - id: visto-bueno
+    title: "Revisado, y fuera de la lista"
+    objection: true
+    proves: Un visto bueno de otra persona saca el video de la lista; el comentario del autor no.
+    covers: [videos-sin-revisar]
+    watch: El contador baja de 3 a 2; el video comentado por su autora sigue.
+    beats:
+      - click: approve
+        awaits: approved
+        say: Lucía lo da por bueno. Es su visto bueno; no toca el de nadie más.
+        wait: 2s
+      - go: /tasks?videos=1
+        awaits: unreviewed-two
+        say: De vuelta en Pendientes, quedan dos. Ese ya tiene quien lo miró.
+        hold: 3s

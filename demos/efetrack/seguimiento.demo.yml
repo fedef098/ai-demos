@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: seguimiento
+product: efetrack
+archetype: custom
+title: Cómo viene el proyecto, sin armar un reporte
+titleCard: false
+promise: >
+  Cada proyecto tiene sus métricas a mano (cuánto se cierra, cuánto tarda, qué
+  está trabado) y los lunes el resumen llega solo al canal de Slack.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-07) para las funcionalidades del commit 0aa8e04:
+    el equipo interno (devs y POs que ya usan efetrack).
+  in:
+    - El botón «Métricas» en la página del proyecto
+    - Las cifras (cerradas en 4 semanas, mediana de días hasta cerrarse contra los 28 días anteriores, abiertas, videos sin revisar)
+    - Las cards cerradas por semana, 12 semanas
+    - Las bloqueadas con sus días, y abrir la que más espera
+    - El resumen de los lunes en Slack
+  out:
+    - "Configurar el canal de Slack del proyecto: es de admins"
+    - "Videos sin revisar en detalle: van en la demo «videos»"
+  environment: >
+    Producción, proyecto de demo sembrado «Logística Sur» (slug demo), con 12
+    semanas de cards cerradas, dos bloqueadas y abiertas viejas. Lucía es MEMBER
+    sólo de ese proyecto. `--cleanup` borra todo.
+  approved_by: "Federico (dueño de producto), 2026-12-07: guiones aprobados tal cual; Slack como vista del mensaje"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucia
+    name: Lucía Ferraro
+    context: PO de Logística Sur. Los lunes tiene que contarle al cliente cómo viene el proyecto.
+    auth: { via: storageState, file: ./seeds/.state/lucia.json }
+
+world:
+  seed: ./seeds/novedades.mjs
+  assert:
+    - 12 semanas de cards cerradas en Logística Sur, con más ritmo en las últimas
+    - «Integrar la API de AFIP para validar CUIT» bloqueada hace 9 días, y otra hace 4
+    - abiertas que esperan hace más de un mes
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  # La descripción del proyecto ficticio lleva la marca [efetrackdemo] que exige el seed.
+  # Sólo la de la página del proyecto (gap-5); la de Métricas (gap-6) se ve.
+  - 'div.gap-5 > div.mb-5 div.min-w-0 > p'
+
+scenes:
+  - id: entrada
+    title: "Las métricas del proyecto, a un clic"
+    proves: La página del proyecto lleva a sus métricas.
+    covers: [metricas]
+    watch: El botón Métricas está al lado de Implementación, en el encabezado del proyecto.
+    beats:
+      - as: lucia
+        go: /projects/demo
+        awaits: btn-metrics
+        say: Es lunes y Lucía tiene que contarle al cliente cómo viene Logística Sur.
+      - click: btn-metrics
+        awaits: figures
+        say: Antes eso era contar cards a mano en el tablero. Ahora está en Métricas.
+
+  - id: cifras
+    title: "Cuánto se cierra y cuánto tarda"
+    proves: Las cifras resumen cierres, tiempo de cierre comparado, abiertas y videos sin revisar.
+    covers: [metricas]
+    watch: La mediana de días se compara con los 28 días anteriores.
+    beats:
+      - highlight: fig-lead
+        say: La mitad de las cards se cierra en menos de estos días, y abajo, cuánto tardaban antes.
+      - highlight: per-week
+        say: Semana por semana se ve el ritmo. La última va por la mitad, y se nota.
+
+  - id: trabadas
+    title: "Lo trabado no se esconde"
+    objection: true
+    proves: Las bloqueadas aparecen con los días que llevan así, la que más espera primero.
+    covers: [metricas]
+    watch: Los días cuentan desde que la card pasó a bloqueada, no desde que se creó.
+    beats:
+      - highlight: blocked-list
+        say: Lo que más importa no es lo que avanza, sino lo que está trabado. Nueve días, ésta.
+      - click: blocked-first
+        awaits: task-detail
+        say: Un clic y está en la card, para ver qué la frena.
+        wait: 1s
+      - press: Escape
+
+  - id: lunes
+    title: "Los lunes, el resumen llega solo"
+    hold: 3s
+    proves: Cada lunes sale al canal de Slack del proyecto lo cerrado, lo trabado y los videos esperando.
+    covers: [resumen-semanal]
+    watch: Mismo contenido que las métricas, sin que nadie lo arme. Una vez por semana.
+    beats:
+      - go: ${DIGEST_PREVIEW_URL}
+        awaits: digest
+        say: Y no hace falta entrar. Cada lunes, el canal del proyecto recibe el resumen.
+      - highlight: digest
+        say: Lo cerrado, lo trabado hace más de tres días y los videos que esperan revisión.

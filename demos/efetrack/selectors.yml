@@ -36,3 +36,30 @@ targets:
   # abre en 0:00 y el segundo queda marcado.
   resolved-mark:     '[role="dialog"] [data-testid="resolved-mark"]'
   mark-jump:         '[role="dialog"] [data-testid="resolved-mark"] button'
+
+  # ── «videos» (Pendientes → Videos sin revisar, el teatro, Cmd+K) ──────────
+  tab-videos:        'button[aria-pressed]:has-text("Videos sin revisar · 3")'
+  unreviewed-list:   '[data-testid="unreviewed-videos"]'
+  row-comentado:     '[data-testid="unreviewed-videos"] li:has-text("Fecha de alta en el listado de clientes")'
+  row-excel:         '[data-testid="unreviewed-videos"] a:has-text("Exportar a Excel desde el importador")'
+  video-card:        'article:has-text("Exportar a Excel desde el importador") video'
+  btn-theater:       'article:has-text("Exportar a Excel desde el importador") button[aria-label="Ver en grande"]'
+  tab-transcript:    'button[aria-pressed]:text-is("Transcripción")'
+  transcript-lines:  'li > button:has(span.font-mono) >> nth=0'
+  palette:           '[role="dialog"] input'
+  palette-input:     '[role="dialog"] input'
+  moment-hit:        '[role="option"]:has-text("hoja de errores")'
+  video-playing:     'article:has-text("Exportar a Excel desde el importador") video'
+  approve:           'article:has-text("Exportar a Excel desde el importador") button[aria-label="Visto bueno"] >> nth=0'
+  approved:          'article:has-text("Exportar a Excel desde el importador") button[aria-label="Visto bueno"][aria-pressed="true"]'
+  unreviewed-two:    'button[aria-pressed]:has-text("Videos sin revisar · 2")'
+
+  # ── «seguimiento» (Métricas y el resumen de los lunes) ────────────────────
+  btn-metrics:       'a[href="/projects/demo/metrics"]'
+  figures:           'h1:has-text("Métricas")'
+  fig-lead:          'div.rounded-token:has(p:has-text("Mediana de días"))'
+  per-week:          'section:has(h2:has-text("Cards cerradas por semana"))'
+  blocked-list:      'section:has(h2:has-text("Bloqueadas"))'
+  blocked-first:     'section:has(h2:has-text("Bloqueadas")) li a >> nth=0'
+  task-detail:       '[role="dialog"]:has-text("Editar la tarea")'
+  digest:            '[data-digest]'

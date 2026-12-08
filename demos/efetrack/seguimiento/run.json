@@ -1,0 +1,52 @@
+{
+  "id": "seguimiento",
+  "title": "Cómo viene el proyecto, sin armar un reporte",
+  "promise": "Cada proyecto tiene sus métricas a mano (cuánto se cierra, cuánto tarda, qué está trabado) y los lunes el resumen llega solo al canal de Slack.\n",
+  "product": "efetrack",
+  "recordedAt": "2026-12-07T19:14:33.315Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://efetrack.adavance.com",
+  "durationMs": 59600,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 2225538,
+    "sha256": "c9358362afa9b1a7a84f6f83e6cfa51e5ebe5d0e63f3933af9c7ca47b4cd5fff"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "entrada",
+      "title": "Las métricas del proyecto, a un clic",
+      "proves": "La página del proyecto lleva a sus métricas.",
+      "watch": "El botón Métricas está al lado de Implementación, en el encabezado del proyecto.",
+      "startMs": 2,
+      "endMs": 12167
+    },
+    {
+      "id": "cifras",
+      "title": "Cuánto se cierra y cuánto tarda",
+      "proves": "Las cifras resumen cierres, tiempo de cierre comparado, abiertas y videos sin revisar.",
+      "watch": "La mediana de días se compara con los 28 días anteriores.",
+      "startMs": 12167,
+      "endMs": 27598
+    },
+    {
+      "id": "trabadas",
+      "title": "Lo trabado no se esconde",
+      "proves": "Las bloqueadas aparecen con los días que llevan así, la que más espera primero.",
+      "watch": "Los días cuentan desde que la card pasó a bloqueada, no desde que se creó.",
+      "startMs": 27598,
+      "endMs": 41506
+    },
+    {
+      "id": "lunes",
+      "title": "Los lunes, el resumen llega solo",
+      "proves": "Cada lunes sale al canal de Slack del proyecto lo cerrado, lo trabado y los videos esperando.",
+      "watch": "Mismo contenido que las métricas, sin que nadie lo arme. Una vez por semana.",
+      "startMs": 41506,
+      "endMs": 59600
+    }
+  ]
+}

@@ -12,3 +12,18 @@ capabilities:
   - id: resuelta-pendientes
     title: A request or bug shows its task and where it was resolved, and closes with the video
     priority: high
+  - id: videos-sin-revisar
+    title: Open tasks lists the videos nobody but their uploader approved or commented on
+    priority: high
+  - id: transcripcion-automatica
+    title: New videos are transcribed automatically (ElevenLabs), each line at its second
+    priority: high
+  - id: buscar-en-videos
+    title: Cmd+K finds what is said in a video and opens it at that second
+    priority: high
+  - id: metricas
+    title: Project metrics, cards done per week, median lead time, blocked cards with their days
+    priority: high
+  - id: resumen-semanal
+    title: Monday digest to the project's Slack channel, done, blocked 3+ days, videos awaiting review
+    priority: medium

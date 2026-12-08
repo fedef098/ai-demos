@@ -1,0 +1,52 @@
+{
+  "id": "videos",
+  "title": "Ningún video queda sin mirar",
+  "promise": "efetrack avisa qué videos nadie revisó, los transcribe solo y deja buscar lo que se dijo en ellos, abriendo el video justo en ese segundo.\n",
+  "product": "efetrack",
+  "recordedAt": "2026-12-07T19:17:06.200Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://efetrack.adavance.com",
+  "durationMs": 81920,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 2808414,
+    "sha256": "1943b63f1605b7b70694ddcb440e67f5cccabf8161b14cce0204b9ea9689c142"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "lista",
+      "title": "Los videos que nadie miró, en un lugar",
+      "proves": "Pendientes tiene una pestaña con los videos que nadie más que su autor aprobó o comentó.",
+      "watch": "El contador está en la pestaña; la lista arranca por el que más espera.",
+      "startMs": 2,
+      "endMs": 26165
+    },
+    {
+      "id": "transcripcion",
+      "title": "Se transcribe solo, al subirlo",
+      "proves": "Un video nuevo queda transcripto sin que nadie cargue nada, con cada línea en su segundo.",
+      "watch": "Nadie escribió esta transcripción; la generó efetrack minutos después de la subida.",
+      "startMs": 26165,
+      "endMs": 50287
+    },
+    {
+      "id": "buscar",
+      "title": "Buscar lo que se dijo, y llegar a ese segundo",
+      "proves": "El buscador encuentra frases dichas en los videos y abre el video en ese momento.",
+      "watch": "El resultado dice el segundo (0:20) y el pedazo de lo que se dice.",
+      "startMs": 50287,
+      "endMs": 68230
+    },
+    {
+      "id": "visto-bueno",
+      "title": "Revisado, y fuera de la lista",
+      "proves": "Un visto bueno de otra persona saca el video de la lista; el comentario del autor no.",
+      "watch": "El contador baja de 3 a 2; el video comentado por su autora sigue.",
+      "startMs": 68230,
+      "endMs": 81920
+    }
+  ]
+}
