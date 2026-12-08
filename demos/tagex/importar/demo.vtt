@@ -1,0 +1,213 @@
+WEBVTT
+
+1
+00:00:00.021 --> 00:00:03.571
+Lucía arma el verano de La Segunda en la
+
+2
+00:00:03.571 --> 00:00:07.395
+costa. Las gorras que reparte llevan un QR.
+
+3
+00:00:07.395 --> 00:00:10.442
+Este año suma un parador en Villa Gesell,
+
+4
+00:00:10.442 --> 00:00:12.692
+y lo carga como un lote nuevo.
+
+5
+00:00:15.853 --> 00:00:19.441
+Le pone nombre, y el producto es la gorra.
+
+6
+00:00:21.061 --> 00:00:24.931
+Ahora cada lote va dentro de una campaña.
+
+7
+00:00:24.931 --> 00:00:28.999
+Este, en Verano 2027, con Pinamar y Cariló.
+
+8
+00:00:30.618 --> 00:00:34.689
+Y dice dónde se activa, el lugar y la ciudad,
+
+9
+00:00:34.689 --> 00:00:38.277
+para que Analítica compare un lugar con otro.
+
+10
+00:00:39.896 --> 00:00:42.534
+El QR abre la Trivia del verano,
+
+11
+00:00:42.534 --> 00:00:45.192
+la misma de los otros paradores.
+
+12
+00:00:45.192 --> 00:00:48.709
+La etiqueta y la logística quedan como siempre.
+
+13
+00:00:53.278 --> 00:00:57.018
+El resumen muestra la campaña y el lugar antes
+
+14
+00:00:57.018 --> 00:00:57.762
+de crear.
+
+15
+00:00:57.762 --> 00:01:01.234
+Listo. El parador de Villa Gesell ya es parte
+
+16
+00:01:01.234 --> 00:01:02.328
+de la campaña.
+
+17
+00:01:03.344 --> 00:01:06.337
+Del verano pasado le quedó una planilla con la
+
+18
+00:01:06.337 --> 00:01:08.960
+gente que se anotó en papel en el stand.
+
+19
+00:01:08.960 --> 00:01:11.841
+Hasta ahora, un cliente sólo entraba
+
+20
+00:01:11.841 --> 00:01:14.402
+escaneando un QR. Ahora también,
+
+21
+00:01:14.402 --> 00:01:15.773
+desde un archivo.
+
+22
+00:01:15.773 --> 00:01:18.332
+Sube el Excel tal como lo tiene.
+
+23
+00:01:18.332 --> 00:01:21.466
+Nada se guarda hasta que ella confirme.
+
+24
+00:01:23.825 --> 00:01:26.978
+Lee todo el archivo. Catorce filas,
+
+25
+00:01:26.978 --> 00:01:30.942
+doce clientes nuevos, uno que ya tenía y una
+
+26
+00:01:30.942 --> 00:01:31.784
+fila mal.
+
+27
+00:01:34.001 --> 00:01:37.728
+Reconoce cada columna por su nombre o por lo
+
+28
+00:01:37.728 --> 00:01:41.313
+que tiene adentro. Mail, celular y ciudad.
+
+29
+00:01:42.900 --> 00:01:46.845
+La planilla trae nombre y apellido en una sola
+
+30
+00:01:46.845 --> 00:01:50.132
+columna. Juan Cruz, y Juan Cruz Pérez.
+
+31
+00:01:50.132 --> 00:01:53.736
+Antes, Cruz habría quedado como apellido.
+
+32
+00:01:53.736 --> 00:01:56.228
+Ahora Juan Cruz es el nombre,
+
+33
+00:01:56.228 --> 00:01:59.521
+y en el segundo, Pérez es el apellido.
+
+34
+00:02:01.871 --> 00:02:05.344
+La columna «Quiere recibir novedades» parece
+
+35
+00:02:05.344 --> 00:02:07.965
+un permiso para mandarles emails.
+
+36
+00:02:08.530 --> 00:02:11.962
+Y un permiso así no se importa solo.
+
+37
+00:02:11.962 --> 00:02:14.649
+Lo confirma ella. Sin ese permiso,
+
+38
+00:02:14.649 --> 00:02:18.446
+un importado nunca entra en una campaña de email.
+
+39
+00:02:19.459 --> 00:02:23.865
+El repaso dice qué va a pasar. Doce nuevos.
+
+40
+00:02:25.198 --> 00:02:27.565
+Una persona ya era cliente,
+
+41
+00:02:27.565 --> 00:02:30.652
+y se queda exactamente como estaba.
+
+42
+00:02:32.860 --> 00:02:35.883
+Y la fila con un mail incompleto no entra,
+
+43
+00:02:35.883 --> 00:02:38.618
+con el número de fila para corregirla.
+
+44
+00:02:38.618 --> 00:02:40.690
+Importa.
+
+45
+00:02:43.048 --> 00:02:46.339
+Doce clientes nuevos, nueve de ellos con
+
+46
+00:02:46.339 --> 00:02:48.663
+permiso para recibir emails.
+
+47
+00:02:48.663 --> 00:02:52.578
+En Clientes tienen su propio tipo, Imported.
+
+48
+00:02:52.578 --> 00:02:54.723
+Filtra por ese tipo,
+
+49
+00:02:56.343 --> 00:02:58.650
+y busca a Juan Cruz.
+
+50
+00:02:59.213 --> 00:03:01.451
+Juan Cruz y Juan Cruz Pérez,
+
+51
+00:03:01.451 --> 00:03:04.410
+cada uno con el apellido en su lugar.
+
+52
+00:03:04.410 --> 00:03:07.918
+Cuando escanee un QR, deja de ser importado y
+
+53
+00:03:07.918 --> 00:03:10.569
+pasa a ser un lead como los demás.

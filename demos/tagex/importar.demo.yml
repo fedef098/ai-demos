@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: importar
+product: Tagex
+archetype: custom
+title: "Clientes: importar desde un archivo"
+titleCard: false
+promise: >
+  La marca suma a Tagex la planilla de gente que juntó fuera de los QR: Tagex reconoce
+  las columnas, separa bien nombre y apellido, pide confirmar el consentimiento y los
+  deja en la lista como Importados. Y cada lote nuevo dice a qué campaña pertenece y
+  dónde se activa.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-07, cards TAGEX-44 y TAGEX-17), alcance ya aprobado:
+    demo de producto para quien maneja los contactos y las activaciones de una marca,
+    contada como historia de usuario y sin jerga técnica.
+  in:
+    - El lote nuevo con su campaña (Verano 2027) y el lugar donde se activa
+    - Subir un Excel, la detección automática de columnas
+    - Nombre y apellido bien separados (Juan Cruz / Juan Cruz Pérez)
+    - El consentimiento de los importados, que se confirma a mano
+    - El repaso antes de importar (nuevos, ya existentes, filas inválidas) y el resultado como «Importado» en la lista
+  out:
+    - Analítica por campaña y lugar (se nombra, no se recorre)
+    - El modo «completar campos vacíos» de los duplicados (se ve la opción, se deja el default)
+    - Los píxeles por campaña
+  environment: >
+    Staging (https://tagex-qa.adavance.com). Espacio «La Segunda (demo)» (tagexdemo-la-segunda,
+    preset la-segunda-es), Lucía Benítez admin. El seed agrega campañas, lotes y clientes
+    ficticios en @example.com y borra lo que la toma crea (los importados del archivo y el lote
+    de Villa Gesell).
+  approved_by: "Federico (dueño de producto), 2026-12-07: aprobó el alcance de los cinco videos sin entrevista"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucia
+    name: Lucía Benítez
+    context: Marketing de La Segunda Seguros. Arranca la temporada de verano en la costa y tiene una planilla del stand del verano pasado.
+    auth: { via: storageState, file: ./seeds/.state/lucia-l2.json }
+
+world:
+  seed: ./seeds/importar.mjs
+  assert:
+    - La Segunda (demo) con la campaña Verano 2027 (Pinamar y Cariló), 8 importados viejos y ninguno de los del archivo
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+  - 'body > button[style]'
+
+scenes:
+  - id: lote
+    title: "El lote nuevo, en su campaña y su lugar"
+    proves: El alta de un lote elige la campaña que agrupa sus activaciones y el lugar y la ciudad donde se activa.
+    covers: [lote-campana-lugar]
+    watch: La campaña Verano 2027 ya tiene Pinamar y Cariló; el lote de Villa Gesell se suma con su lugar.
+    beats:
+      - as: lucia
+        go: /batches
+        awaits: batches-create
+        say: Lucía arma el verano de La Segunda en la costa. Las gorras que reparte llevan un QR.
+        voice: Lucía arma el verano de La Segunda en la costa. Las gorras que reparte llevan un código QR.
+      - click: batches-create
+        awaits: wiz-name
+        say: Este año suma un parador en Villa Gesell, y lo carga como un lote nuevo.
+      - type: { target: wiz-name, text: "Parador Villa Gesell · verano" }
+      - click: wiz-product
+        awaits: wiz-product-gorra
+        say: Le pone nombre, y el producto es la gorra.
+      - click: wiz-product-gorra
+      - click: wiz-campaign
+        awaits: wiz-campaign-verano
+        say: Ahora cada lote va dentro de una campaña. Este, en Verano 2027, con Pinamar y Cariló.
+      - click: wiz-campaign-verano
+      - type: { target: wiz-place, text: "Parador La Segunda" }
+        say: Y dice dónde se activa, el lugar y la ciudad,
+      - type: { target: wiz-city, text: "Villa Gesell" }
+        say: para que Analítica compare un lugar con otro.
+      - click: wiz-continue
+        awaits: wiz-exp-trivia
+      - click: wiz-exp-trivia
+        say: El QR abre la Trivia del verano, la misma de los otros paradores.
+      - click: wiz-continue
+        awaits: wiz-step3
+        say: La etiqueta y la logística quedan como siempre.
+      - click: wiz-continue
+        awaits: wiz-step4
+      - click: wiz-continue
+        awaits: wiz-create
+      - highlight: wiz-review-place
+        say: El resumen muestra la campaña y el lugar antes de crear.
+      - click: wiz-create
+        awaits: batch-villa-gesell
+        say: Listo. El parador de Villa Gesell ya es parte de la campaña.
+
+  - id: planilla
+    title: "La planilla del verano pasado, en un Excel"
+    proves: Los clientes se importan desde un CSV o un Excel; nada se guarda hasta confirmar.
+    covers: [importar-archivo]
+    watch: Hasta ahora un cliente sólo entraba escaneando un QR.
+    beats:
+      - go: /customers
+        awaits: customers-import
+        say: Del verano pasado le quedó una planilla con la gente que se anotó en papel en el stand.
+      - click: customers-import
+        awaits: import-dropzone
+        say: Hasta ahora, un cliente sólo entraba escaneando un QR. Ahora también, desde un archivo.
+      - upload: { target: import-file-input, file: ./assets/planilla-stand-verano.xlsx }
+        awaits: import-summary
+        say: Sube el Excel tal como lo tiene. Nada se guarda hasta que ella confirme.
+
+  - id: columnas
+    title: "Cada columna, reconocida sola"
+    proves: La importación lee el archivo entero y propone a qué campo va cada columna, por su nombre o por sus valores.
+    covers: [importar-deteccion]
+    watch: Nombre y apellido, Mail, Celular y Ciudad quedan mapeadas solas.
+    beats:
+      - highlight: import-summary
+        say: Lee todo el archivo. Catorce filas, doce clientes nuevos, uno que ya tenía y una fila mal.
+      - scroll: import-map-name
+      - highlight: import-map-name
+        say: Reconoce cada columna por su nombre o por lo que tiene adentro. Mail, celular y ciudad.
+
+  - id: nombres
+    title: "Juan Cruz es un nombre, no un apellido"
+    proves: Un nombre completo se separa en nombre y apellido entendiendo los nombres compuestos.
+    covers: [importar-nombres]
+    watch: «Juan Cruz» queda como nombre; en «Juan Cruz Pérez», Pérez es el apellido.
+    beats:
+      - highlight: import-name-values
+        say: La planilla trae nombre y apellido en una sola columna. Juan Cruz, y Juan Cruz Pérez.
+      - hold: 1s
+        say: Antes, Cruz habría quedado como apellido.
+      - hold: 1s
+        say: Ahora Juan Cruz es el nombre, y en el segundo, Pérez es el apellido.
+
+  - id: consentimiento
+    title: "El permiso para escribirles, sólo si ella lo confirma"
+    objection: true
+    proves: Una columna que parece consentimiento de marketing no se importa sola; sin consentimiento confirmado, un importado nunca entra en una campaña.
+    covers: [importar-consentimiento]
+    watch: La columna «Quiere recibir novedades» queda en «Don't import» hasta que Lucía la confirma.
+    beats:
+      - scroll: import-consent-suggestion
+        say: La columna «Quiere recibir novedades» parece un permiso para mandarles emails.
+      - highlight: import-consent-suggestion
+        say: Y un permiso así no se importa solo.
+      - click: import-consent-confirm
+        awaits: import-consent-confirmed
+        say: Lo confirma ella. Sin ese permiso, un importado nunca entra en una campaña de email.
+
+  - id: repaso
+    title: "Antes de importar, qué va a pasar"
+    proves: El repaso cuenta los nuevos, los que ya existen (que no se pisan) y las filas inválidas con su motivo.
+    covers: [importar-repaso]
+    watch: Valeria Godoy ya era cliente y queda como estaba; el mail «pablo.gomez@» se rechaza con su fila.
+    beats:
+      - click: import-continue
+        awaits: import-stat-new
+        say: El repaso dice qué va a pasar. Doce nuevos.
+      - highlight: import-stat-existing
+        say: Una persona ya era cliente, y se queda exactamente como estaba.
+      - scroll: import-invalid
+      - highlight: import-invalid
+        say: Y la fila con un mail incompleto no entra, con el número de fila para corregirla.
+      - click: import-submit
+        awaits: import-done
+        say: Importa.
+
+  - id: lista
+    title: "En la lista, como Imported"
+    proves: Los importados aparecen en Clientes con su propio tipo, Imported, y el nombre separado.
+    covers: [importar-resultado]
+    watch: El tipo Imported los distingue de los que vinieron por un QR.
+    hold: 2s
+    beats:
+      - highlight: import-done
+        say: Doce clientes nuevos, nueve de ellos con permiso para recibir emails.
+      - click: import-go-customers
+        awaits: customers-type-filter
+        say: En Clientes tienen su propio tipo, Imported.
+      - click: customers-type-filter
+        awaits: option-imported
+        say: Filtra por ese tipo,
+      - click: option-imported
+        awaits: customers-search
+      - type: { target: customers-search, text: "Juan Cruz" }
+        awaits: customers-row-jcperez
+        say: y busca a Juan Cruz.
+      - highlight: customers-rows-juancruz
+        say: Juan Cruz y Juan Cruz Pérez, cada uno con el apellido en su lugar.
+      - hold: 1s
+        say: Cuando escanee un QR, deja de ser importado y pasa a ser un lead como los demás.

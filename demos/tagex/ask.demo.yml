@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: ask
+product: Tagex
+archetype: custom
+title: "Ask: preguntarle a tus datos"
+titleCard: false
+promise: >
+  La marca le pregunta a sus datos en sus palabras y Tagex arma los filtros de la lista,
+  o le da el número y la lleva a esas personas. Sin mirar nombres ni teléfonos.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-07, card TAGEX-34), alcance ya aprobado: demo de producto
+    para quien mira clientes y analítica en una marca, contada como historia de usuario.
+  in:
+    - En Clientes, preguntas en lenguaje natural que se vuelven filtros aplicados, con Deshacer
+    - Una pregunta de seguimiento sobre la respuesta anterior
+    - En Analítica, que no da una cifra cuando una parte de la pregunta no se pudo aplicar
+    - En Analítica, una pregunta con número y el enlace a Clientes ya filtrado
+  out:
+    - Encadenar preguntas que no tienen que ver entre sí (el arreglo de ese caso todavía no está en staging)
+    - El límite diario de preguntas
+    - Preguntas sobre una persona (en staging hoy devuelven un error genérico en vez de la negativa)
+  environment: >
+    Staging (https://tagex-qa.adavance.com). Espacio «La Segunda (demo)», Lucía Benítez admin,
+    con clientes ficticios en @example.com sembrados por el seed. Las respuestas las arma el
+    modelo de verdad, así que cada toma usa preguntas del día.
+  approved_by: "Federico (dueño de producto), 2026-12-07: aprobó el alcance de los cinco videos sin entrevista"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucia
+    name: Lucía Benítez
+    context: Marketing de La Segunda Seguros. Tiene que preparar el informe del verano y no quiere armar filtros a mano.
+    auth: { via: storageState, file: ./seeds/.state/lucia-l2.json }
+
+world:
+  seed: ./seeds/ask.mjs
+  assert:
+    - La Segunda (demo) con 8 importados (6 con permiso de email) y 8 personas del lote Parador Pinamar este mes
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+  - 'body > button[style]'
+
+scenes:
+  - id: pregunta
+    title: "Una pregunta en vez de filtros a mano"
+    proves: En Clientes, una pregunta en lenguaje natural se vuelve filtros aplicados a la lista, que se ven.
+    covers: [ask-filtros]
+    watch: Los filtros quedan en la lista, como si los hubiera elegido a mano.
+    beats:
+      - as: lucia
+        go: /customers
+        awaits: ask-button
+        say: Lucía prepara el informe del verano. Ya no arma los filtros a mano.
+      - click: ask-button
+        awaits: ask-input
+        say: Le pregunta a sus datos, en sus palabras.
+      - type: { target: ask-input, text: "¿Cuántos importados tengo?" }
+        say: La escribe como se la preguntaría a alguien del equipo.
+      - click: ask-send
+        awaits: ask-answer-1
+        say: Antes, para esto había que abrir los filtros y elegir uno por uno.
+      - highlight: ask-answer-1
+        say: TagEx arma el filtro y lo aplica en la lista. Ocho clientes vinieron de una planilla.
+        voice: TagEx arma el filtro, y lo aplica en la lista. Ocho clientes vinieron de una planilla.
+      - hold: 1s
+        say: Y no ve nombres, emails ni teléfonos. Sólo arma filtros y cuenta.
+
+  - id: seguimiento
+    title: "Y de esos, ¿cuántos?"
+    proves: Una pregunta de seguimiento parte de la respuesta anterior, y cada respuesta se deshace.
+    covers: [ask-seguimiento]
+    watch: «De esos» se refiere a los importados de la pregunta anterior.
+    beats:
+      - type: { target: ask-input, text: "¿Y cuántos de esos aceptaron recibir emails?" }
+        say: La siguiente pregunta parte de esa respuesta.
+      - click: ask-send
+        awaits: ask-answer-2
+        say: No hace falta repetir de quiénes habla.
+      - highlight: ask-answer-2
+        say: Seis de ellos aceptaron recibir emails.
+      - click: ask-undo-2
+        awaits: ask-undone
+        say: Y si no era eso, deshace, y la lista vuelve a como estaba.
+
+  - id: sin-cifra
+    title: "Si no la entiende, no inventa"
+    objection: true
+    proves: Cuando una parte de la pregunta no se puede aplicar, no da ninguna cifra, en vez de una equivocada.
+    covers: [ask-honesto]
+    watch: «Parador de Pinamar» no es el nombre de ninguna experiencia; contar a todos sería una respuesta falsa.
+    beats:
+      - go: /analytics
+        awaits: ask-button
+        say: En Analítica, la pregunta es por un número.
+      - click: ask-button
+        awaits: ask-input
+        say: Abre el mismo panel.
+      - type: { target: ask-input, text: "¿Cuántos leads dejó el parador de Pinamar en los últimos 7 días?" }
+        say: Pregunta por el parador de Pinamar, como le dicen en la oficina.
+      - click: ask-send
+        awaits: ask-answer-1
+        say: Pero en TagEx no hay nada que se llame así.
+        voice: Pero en TagEx, no hay nada que se llame así.
+      - highlight: ask-answer-1
+        say: Y lo dice. Esta vez no da ninguna cifra.
+      - hold: 1s
+        say: Contar a todos sería una respuesta equivocada, y prefiere decirlo.
+
+  - id: analitica
+    title: "Un número, y la gente detrás"
+    proves: En Analítica, una pregunta devuelve un número y un enlace a Clientes con esas personas ya filtradas.
+    covers: [ask-analitica]
+    watch: El enlace abre Clientes con los mismos filtros que usó para contar.
+    hold: 2s
+    beats:
+      - type: { target: ask-input, text: "¿Cuántas personas dejaron sus datos en el lote Parador Pinamar este mes?" }
+        say: Lucía la dice con el nombre del lote.
+      - click: ask-send
+        awaits: ask-answer-2
+        say: El lote Parador Pinamar, el de la campaña de verano.
+      - highlight: ask-answer-2
+        say: Ocho personas, y muestra con qué filtros las contó.
+      - click: ask-see-customers-2
+        awaits: customers-filtered
+        say: Con un clic, ve a esas ocho personas en Clientes, ya filtradas.

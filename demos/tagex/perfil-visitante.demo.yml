@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: perfil-visitante
+product: Tagex
+archetype: custom
+title: "Visitantes: la ficha de cada persona, visita por visita"
+titleCard: false
+promise: >
+  La marca abre la ficha de una persona y ve sus visitas en orden: qué escaneó, cuánto se
+  quedó y dónde se trabó. Y lo que no se pudo medir porque no dio permiso, no se inventa.
+
+intake:
+  audience: >
+    Pedido por Federico (2026-12-07, card TAGEX-39), alcance ya aprobado: demo de producto
+    para quien analiza a los visitantes de una marca, contada como historia de usuario.
+  in:
+    - Desde Visitantes, la vista rápida y «Abrir ficha»
+    - La ficha - visitas, tiempo total, captación, UTM y primera experiencia
+    - Las sesiones con escaneos y comportamiento (formulario abandonado, clics de bronca, dejó el contacto)
+    - El enlace a las grabaciones de Microsoft Clarity con el id de la persona
+    - Una persona que no aceptó el aviso - solo escaneos, sin comportamiento
+  out:
+    - Abrir Clarity (el proyecto de la demo no tiene grabaciones reales)
+    - La configuración de Clarity y de los píxeles
+  environment: >
+    Staging (https://tagex-qa.adavance.com). Espacio «La Segunda (demo)», Lucía Benítez admin.
+    El seed siembra visitas y comportamiento ficticios de Martín Sosa y Paula Ferreyra
+    (@example.com) y un id de proyecto de Clarity de ejemplo.
+  approved_by: "Federico (dueño de producto), 2026-12-07: aprobó el alcance de los cinco videos sin entrevista"
+
+viewport: desktop
+locale: es-AR
+timezone: America/Argentina/Buenos_Aires
+narration: { provider: elevenlabs, voice: bN1bDXgDIGX5lw0rtY2B, model: eleven_v4, lang: es }
+pace: medium
+captions: false
+chapter: { position: top-right, top: 48 }
+
+cast:
+  - as: lucia
+    name: Lucía Benítez
+    context: Marketing de La Segunda Seguros. Quiere entender por qué algunos visitantes de los paradores no terminan de cotizar.
+    auth: { via: storageState, file: ./seeds/.state/lucia-l2.json }
+
+world:
+  seed: ./seeds/perfil-visitante.mjs
+  assert:
+    - Martín Sosa con tres visitas con comportamiento, Paula Ferreyra con escaneos y sin permiso
+
+hide:
+  - "nextjs-portal"
+  - "#__next-build-watcher"
+  - "[data-nextjs-toast]"
+  - "[data-vercel-toolbar]"
+  - 'button[style*="z-index: 99999"]'
+  - 'body > button[style]'
+
+scenes:
+  - id: lista
+    title: "Un visitante que volvió tres veces"
+    proves: Desde la lista de visitantes se abre la ficha completa de una persona.
+    covers: [visitante-ficha]
+    watch: Antes la vista rápida era todo lo que había; ahora tiene «Abrir ficha».
+    beats:
+      - as: lucia
+        go: /visitors
+        awaits: visitors-row-martin
+        say: Lucía quiere entender por qué alguna gente de los paradores no termina de cotizar.
+      - click: visitors-row-martin
+        awaits: visitor-open-profile
+        say: Martín Sosa vino tres veces en dos días. La vista rápida da el resumen.
+      - click: visitor-open-profile
+        awaits: vprofile-sessions
+        say: Ahora tiene una ficha propia, con todo lo que hizo.
+
+  - id: resumen
+    title: "De dónde vino y cuánto se quedó"
+    proves: La ficha resume las visitas, el tiempo, la captación y el origen (UTM, primera experiencia).
+    covers: [visitante-resumen]
+    watch: La UTM dice que llegó por el QR del parador, en la campaña verano 2027.
+    beats:
+      - highlight: vprofile-stats
+        say: Tres visitas, casi doce minutos en total, y dejó su contacto en una de las tres.
+      - hold: 0.5s
+        say: Su perfil dice de dónde vino. Llegó por el QR del parador, en la campaña de verano,
+      - hold: 1s
+        say: y lo primero que vio fue la Trivia del verano, desde su celular.
+
+  - id: sesiones
+    title: "Visita por visita, y dónde se trabó"
+    proves: Cada sesión junta los escaneos y lo que la persona hizo en la página, con los eventos que importan marcados.
+    covers: [visitante-sesiones]
+    watch: Primero dejó el contacto; al día siguiente, clics de bronca; esa noche abandonó el formulario de cotización.
+    beats:
+      - scroll: vprofile-sessions
+        say: Abajo, cada visita, con lo que escaneó y lo que hizo en la página.
+      - highlight: vprofile-session-left
+        say: La primera, en Pinamar, jugó la Trivia y dejó su contacto.
+      - highlight: vprofile-session-rage
+        say: Al día siguiente, en Cariló, tocó dos veces algo que no respondía.
+      - highlight: vprofile-session-abandon
+        say: Y esa noche, en el Gran Rex, empezó a cotizar su seguro y dejó el formulario por la mitad.
+      - hold: 1s
+        say: Ahí está la oportunidad.
+
+  - id: clarity
+    title: "Sus grabaciones, en Clarity"
+    proves: Si la marca usa Microsoft Clarity, la ficha lleva a sus grabaciones con el id de esa persona para filtrarlas.
+    covers: [visitante-clarity]
+    watch: El id es propio de la marca y no es el id interno de Tagex.
+    beats:
+      - scroll: vprofile-clarity
+        say: Si la marca usa Microsoft Clarity, la ficha lleva a sus grabaciones.
+      - highlight: vprofile-clarity
+        say: Con el id para encontrar a Martín entre todas.
+        voice: Con el ID para encontrar a Martín entre todas.
+
+  - id: permiso
+    title: "Sin permiso, sólo los escaneos"
+    objection: true
+    proves: El comportamiento en la página sólo se guarda para quien acepta el aviso de cookies; sin eso, la ficha muestra sólo los escaneos y lo dice.
+    covers: [visitante-consentimiento]
+    watch: Paula no aceptó el aviso; su ficha no inventa nada.
+    hold: 2s
+    beats:
+      - go: /visitors
+        awaits: visitors-row-paula
+        say: Paula Ferreyra también volvió, pero no aceptó el aviso de cookies.
+      - click: visitors-row-paula
+        awaits: visitor-open-profile
+        say: Lucía abre su ficha.
+      - click: visitor-open-profile
+        awaits: vprofile-no-behavior
+        say: Su ficha muestra sólo los escaneos, y lo dice.
+      - highlight: vprofile-no-behavior
+        say: Lo que hizo en la página no se guardó, porque no dio permiso.

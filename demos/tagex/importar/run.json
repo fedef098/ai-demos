@@ -1,0 +1,76 @@
+{
+  "id": "importar",
+  "title": "Clientes: importar desde un archivo",
+  "promise": "La marca suma a Tagex la planilla de gente que juntó fuera de los QR: Tagex reconoce las columnas, separa bien nombre y apellido, pide confirmar el consentimiento y los deja en la lista como Importados. Y cada lote nuevo dice a qué campaña pertenece y dónde se activa.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-07T20:14:55.704Z",
+  "commit": "6702227",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 195600,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 8121529,
+    "sha256": "23eb8483ec89762e7d8d1fc82db8465bee969ce31f3ab11778d753bd735b1023"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "lote",
+      "title": "El lote nuevo, en su campaña y su lugar",
+      "proves": "El alta de un lote elige la campaña que agrupa sus activaciones y el lugar y la ciudad donde se activa.",
+      "watch": "La campaña Verano 2027 ya tiene Pinamar y Cariló; el lote de Villa Gesell se suma con su lugar.",
+      "startMs": 9,
+      "endMs": 63342
+    },
+    {
+      "id": "planilla",
+      "title": "La planilla del verano pasado, en un Excel",
+      "proves": "Los clientes se importan desde un CSV o un Excel; nada se guarda hasta confirmar.",
+      "watch": "Hasta ahora un cliente sólo entraba escaneando un QR.",
+      "startMs": 63342,
+      "endMs": 82482
+    },
+    {
+      "id": "columnas",
+      "title": "Cada columna, reconocida sola",
+      "proves": "La importación lee el archivo entero y propone a qué campo va cada columna, por su nombre o por sus valores.",
+      "watch": "Nombre y apellido, Mail, Celular y Ciudad quedan mapeadas solas.",
+      "startMs": 82482,
+      "endMs": 102321
+    },
+    {
+      "id": "nombres",
+      "title": "Juan Cruz es un nombre, no un apellido",
+      "proves": "Un nombre completo se separa en nombre y apellido entendiendo los nombres compuestos.",
+      "watch": "«Juan Cruz» queda como nombre; en «Juan Cruz Pérez», Pérez es el apellido.",
+      "startMs": 102321,
+      "endMs": 120531
+    },
+    {
+      "id": "consentimiento",
+      "title": "El permiso para escribirles, sólo si ella lo confirma",
+      "proves": "Una columna que parece consentimiento de marketing no se importa sola; sin consentimiento confirmado, un importado nunca entra en una campaña.",
+      "watch": "La columna «Quiere recibir novedades» queda en «Don't import» hasta que Lucía la confirma.",
+      "startMs": 120531,
+      "endMs": 139457
+    },
+    {
+      "id": "repaso",
+      "title": "Antes de importar, qué va a pasar",
+      "proves": "El repaso cuenta los nuevos, los que ya existen (que no se pisan) y las filas inválidas con su motivo.",
+      "watch": "Valeria Godoy ya era cliente y queda como estaba; el mail «pablo.gomez@» se rechaza con su fila.",
+      "startMs": 139457,
+      "endMs": 161702
+    },
+    {
+      "id": "lista",
+      "title": "En la lista, como Imported",
+      "proves": "Los importados aparecen en Clientes con su propio tipo, Imported, y el nombre separado.",
+      "watch": "El tipo Imported los distingue de los que vinieron por un QR.",
+      "startMs": 161702,
+      "endMs": 195600
+    }
+  ]
+}

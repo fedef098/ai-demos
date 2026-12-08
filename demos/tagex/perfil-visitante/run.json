@@ -1,0 +1,60 @@
+{
+  "id": "perfil-visitante",
+  "title": "Visitantes: la ficha de cada persona, visita por visita",
+  "promise": "La marca abre la ficha de una persona y ve sus visitas en orden: qué escaneó, cuánto se quedó y dónde se trabó. Y lo que no se pudo medir porque no dio permiso, no se inventa.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-07T21:12:59.777Z",
+  "commit": "6702227",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 102400,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 5697679,
+    "sha256": "50dda8382b0916ac416d748de767b1732b2864fa91369c20bd1d602dedb613bd"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "lista",
+      "title": "Un visitante que volvió tres veces",
+      "proves": "Desde la lista de visitantes se abre la ficha completa de una persona.",
+      "watch": "Antes la vista rápida era todo lo que había; ahora tiene «Abrir ficha».",
+      "startMs": 2,
+      "endMs": 17100
+    },
+    {
+      "id": "resumen",
+      "title": "De dónde vino y cuánto se quedó",
+      "proves": "La ficha resume las visitas, el tiempo, la captación y el origen (UTM, primera experiencia).",
+      "watch": "La UTM dice que llegó por el QR del parador, en la campaña verano 2027.",
+      "startMs": 17100,
+      "endMs": 37338
+    },
+    {
+      "id": "sesiones",
+      "title": "Visita por visita, y dónde se trabó",
+      "proves": "Cada sesión junta los escaneos y lo que la persona hizo en la página, con los eventos que importan marcados.",
+      "watch": "Primero dejó el contacto; al día siguiente, clics de bronca; esa noche abandonó el formulario de cotización.",
+      "startMs": 37338,
+      "endMs": 66432
+    },
+    {
+      "id": "clarity",
+      "title": "Sus grabaciones, en Clarity",
+      "proves": "Si la marca usa Microsoft Clarity, la ficha lleva a sus grabaciones con el id de esa persona para filtrarlas.",
+      "watch": "El id es propio de la marca y no es el id interno de Tagex.",
+      "startMs": 66432,
+      "endMs": 78636
+    },
+    {
+      "id": "permiso",
+      "title": "Sin permiso, sólo los escaneos",
+      "proves": "El comportamiento en la página sólo se guarda para quien acepta el aviso de cookies; sin eso, la ficha muestra sólo los escaneos y lo dice.",
+      "watch": "Paula no aceptó el aviso; su ficha no inventa nada.",
+      "startMs": 78636,
+      "endMs": 102400
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "ask",
+  "title": "Ask: preguntarle a tus datos",
+  "promise": "La marca le pregunta a sus datos en sus palabras y Tagex arma los filtros de la lista, o le da el número y la lleva a esas personas. Sin mirar nombres ni teléfonos.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-07T21:31:49.481Z",
+  "commit": "6702227",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 98360,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 4836096,
+    "sha256": "8119801d69566293cc20a6cd9d8cf63816d8bb4a8c26ede84ee4739b5837346e"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "pregunta",
+      "title": "Una pregunta en vez de filtros a mano",
+      "proves": "En Clientes, una pregunta en lenguaje natural se vuelve filtros aplicados a la lista, que se ven.",
+      "watch": "Los filtros quedan en la lista, como si los hubiera elegido a mano.",
+      "startMs": 2,
+      "endMs": 31765
+    },
+    {
+      "id": "seguimiento",
+      "title": "Y de esos, ¿cuántos?",
+      "proves": "Una pregunta de seguimiento parte de la respuesta anterior, y cada respuesta se deshace.",
+      "watch": "«De esos» se refiere a los importados de la pregunta anterior.",
+      "startMs": 31765,
+      "endMs": 49882
+    },
+    {
+      "id": "sin-cifra",
+      "title": "Si no la entiende, no inventa",
+      "proves": "Cuando una parte de la pregunta no se puede aplicar, no da ninguna cifra, en vez de una equivocada.",
+      "watch": "«Parador de Pinamar» no es el nombre de ninguna experiencia; contar a todos sería una respuesta falsa.",
+      "startMs": 49882,
+      "endMs": 75781
+    },
+    {
+      "id": "analitica",
+      "title": "Un número, y la gente detrás",
+      "proves": "En Analítica, una pregunta devuelve un número y un enlace a Clientes con esas personas ya filtradas.",
+      "watch": "El enlace abre Clientes con los mismos filtros que usó para contar.",
+      "startMs": 75781,
+      "endMs": 98360
+    }
+  ]
+}

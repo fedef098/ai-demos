@@ -99,3 +99,69 @@ capabilities:
   - id: digital-unidades-por-qr
     title: The tag detail lists the units delivered from that QR
     priority: medium
+  - id: lote-campana-lugar
+    title: A tag batch belongs to a campaign and names the place and city where it is activated
+    priority: high
+  - id: importar-archivo
+    title: Customers are imported from a CSV or Excel file, nothing saved until confirmed
+    priority: high
+  - id: importar-deteccion
+    title: The import detects what each column is, by its name or its values
+    priority: high
+  - id: importar-nombres
+    title: A full name splits into first and last name, compound first names included
+    priority: medium
+  - id: importar-consentimiento
+    title: A consent column is imported only when the operator confirms it
+    priority: high
+  - id: importar-repaso
+    title: The review before importing counts new, existing (untouched) and invalid rows
+    priority: medium
+  - id: importar-resultado
+    title: Imported people show in Customers with the type Imported
+    priority: medium
+  - id: visitante-ficha
+    title: Each visitor has a profile page reached from the visitors list
+    priority: high
+  - id: visitante-resumen
+    title: The profile sums up sessions, time, capture and where the visitor came from
+    priority: medium
+  - id: visitante-sesiones
+    title: Sessions merge scans and on-page behavior, with key events flagged
+    priority: high
+  - id: visitante-clarity
+    title: The profile links to the visitor's Microsoft Clarity recordings
+    priority: medium
+  - id: visitante-consentimiento
+    title: Without consent only scans are shown, and the profile says so
+    priority: high
+  - id: audiencia-conteo
+    title: Before publishing, an email campaign says how many people who already came it will reach
+    priority: high
+  - id: audiencia-consentimiento
+    title: The reach counts only people who accepted email and did not unsubscribe
+    priority: high
+  - id: audiencia-tipo
+    title: An email campaign audience is narrowed by customer type
+    priority: high
+  - id: audiencia-campana
+    title: An email campaign audience is narrowed by the tag batch campaign
+    priority: high
+  - id: audiencia-lugar
+    title: An email campaign audience is narrowed by the place where the batch was activated
+    priority: medium
+  - id: ask-filtros
+    title: A plain-language question on Customers becomes filters applied to the list, with Undo
+    priority: high
+  - id: ask-seguimiento
+    title: A follow-up question builds on the previous answer
+    priority: medium
+  - id: ask-privacidad
+    title: The assistant never sees names, emails or phones and refuses questions about one person
+    priority: high
+  - id: ask-analitica
+    title: On Analytics a question returns a figure and a link to Customers already filtered
+    priority: high
+  - id: ask-honesto
+    title: When part of a question cannot be applied, Ask gives no figure instead of a wrong one
+    priority: high

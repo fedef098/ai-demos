@@ -1,0 +1,52 @@
+{
+  "id": "audiencia",
+  "title": "Campañas de email: elegir a quién le llega",
+  "promise": "Antes de publicar una campaña de email, la marca recorta la audiencia por tipo de cliente y por lugar donde se activó el lote; cada filtro la achica, y ve cuántas personas le van a llegar. Sólo cuentan las que dieron permiso.\n",
+  "product": "Tagex",
+  "recordedAt": "2026-12-07T23:06:17.254Z",
+  "commit": "6702227",
+  "baseUrl": "https://tagex-qa.adavance.com",
+  "durationMs": 94720,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 5463330,
+    "sha256": "662a94e081676ca7aa5a9d5bfe5ef1de5e9485a88bb6a1529a159706e2d09ad4"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "borrador",
+      "title": "Un seguimiento, todavía en borrador",
+      "proves": "Antes de publicar, el chequeo del flujo dice a cuántas personas que ya vinieron les va a llegar la campaña.",
+      "watch": "El conteo se calcula sobre el borrador guardado; no se publica nada.",
+      "startMs": 2,
+      "endMs": 15916
+    },
+    {
+      "id": "permiso",
+      "title": "Sólo cuenta quien dijo que sí",
+      "proves": "El conteo deja afuera a quien no aceptó recibir emails o se dio de baja.",
+      "watch": "Doce coinciden, diez aceptaron recibir emails.",
+      "startMs": 15916,
+      "endMs": 27455
+    },
+    {
+      "id": "tipo",
+      "title": "Sólo los que ya tienen la gorra",
+      "proves": "La audiencia se recorta por tipo de cliente, y el conteo baja.",
+      "watch": "Cliente es quien escaneó el QR de un producto; Lead, quien dejó sus datos en una experiencia.",
+      "startMs": 27455,
+      "endMs": 66471
+    },
+    {
+      "id": "lugar",
+      "title": "Los que también fueron al Gran Rex",
+      "proves": "Un segundo filtro, el lugar donde se activó el lote, achica todavía más la audiencia.",
+      "watch": "Quedan los clientes de la gorra que además escanearon el QR en el Teatro Gran Rex.",
+      "startMs": 66471,
+      "endMs": 94720
+    }
+  ]
+}

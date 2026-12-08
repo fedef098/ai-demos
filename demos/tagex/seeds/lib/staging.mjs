@@ -53,22 +53,31 @@ const copyCategories = async (from, to) => {
 };
 (async () => {
   try { ${body} } finally { await p.$disconnect(); }
-})().catch((e) => { console.log("ERROR " + String(e && e.message || e).replace(/postgres(ql)?:\\/\\/\\S+/g, "<db>").slice(0, 600)); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + String(e && e.message || e).replace(/postgres(ql)?:\\/\\/\\S+/g, "<db>").replace(/\\s+/g, " ").slice(-700)); process.exit(1); });
 `;
   const b64 = Buffer.from(js).toString("base64");
   const file = `/app/clients/tagex/.demo-${randomBytes(6).toString("hex")}.cjs`;
   const args = ["ssh", "-p", PROJECT, "-e", ENVIRONMENT, "-s", SERVICE,
     `sh -c 'cd /app/clients/tagex && echo ${b64} | base64 -d > ${file} && node ${file}; rm -f ${file}'`];
-  let raw;
-  try {
-    raw = execFileSync("railway", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 8 << 20 });
-  } catch (e) {
-    raw = String(e.stdout ?? "");
+  // Staging's app sleeps when idle: an ssh to a sleeping service lands on Railway's
+  // account banner and runs nothing. Wake it over HTTP and retry (no RESULT and no
+  // ERROR line means the script never ran).
+  let raw = "";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      raw = execFileSync("railway", args, { encoding: "utf8", stdio: ["ignore", "pipe", process.env.DEMO_SEED_DEBUG ? "inherit" : "ignore"], maxBuffer: 8 << 20 });
+    } catch (e) {
+      raw = String(e.stdout ?? "");
+    }
+    if (/^(RESULT|ERROR) /m.test(raw.replace(/\r/g, ""))) break;
+    try { execFileSync("curl", ["-s", "-o", "/dev/null", "-m", "60", `https://${STAGING_HOST}/login`]); } catch {}
+    execFileSync("sleep", ["8"]);
   }
   const lines = raw.split("\n").map((l) => l.replace(/\r/g, "").trim());
   const err = lines.find((l) => l.startsWith("ERROR "));
   if (err) throw new Error(`staging script failed: ${err.slice(6)}`);
   const res = lines.find((l) => l.startsWith("RESULT "));
+  if (!res && process.env.DEMO_SEED_DEBUG) console.error("RAW", raw.length, raw.slice(0, 300).replace(/RESULT.*/g, "RESULT…"));
   if (!res) throw new Error("staging script returned nothing (railway ssh failed?)");
   return JSON.parse(res.slice(7));
 }
