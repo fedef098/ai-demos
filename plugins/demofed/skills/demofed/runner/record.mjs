@@ -109,6 +109,38 @@ export async function installFixtures(page, demo, demoPath) {
   }
 }
 
+/**
+ * Automatización de confianza, opt-in por entorno: algunos productos dejan
+ * pasar a un navegador automatizado (captcha, modo de prueba) sólo si cada
+ * pedido a SUS hosts lleva un header secreto. El valor se lee de un archivo
+ * (nunca del guion ni de la línea de comandos) y el header va únicamente a los
+ * hosts de `DEMO_AUTOMATION_HOSTS`, así nunca llega a un tercero (Stripe,
+ * Google, analytics).
+ *
+ *   DEMO_AUTOMATION_HEADER=x-test-key
+ *   DEMO_AUTOMATION_HEADER_FILE=/ruta/600/al/valor
+ *   DEMO_AUTOMATION_HOSTS='^https://(qa-app|api-qa)\.ejemplo\.com/'
+ *   DEMO_AUTOMATION_COOKIE='nombre=valor@dominio'   (opcional, no secreta)
+ */
+export async function installAutomation(context) {
+  const name = process.env.DEMO_AUTOMATION_HEADER;
+  const file = process.env.DEMO_AUTOMATION_HEADER_FILE;
+  const hosts = process.env.DEMO_AUTOMATION_HOSTS;
+  if (name && file && hosts) {
+    const value = readFileSync(file, "utf8").trim();
+    const pattern = new RegExp(hosts);
+    await context.route(pattern, (route) =>
+      route.continue({ headers: { ...route.request().headers(), [name.toLowerCase()]: value } }),
+    );
+  }
+  // Varias separadas por coma: 'a=1@host,b=2@host'.
+  for (const cookie of (process.env.DEMO_AUTOMATION_COOKIE ?? "").split(",").filter(Boolean)) {
+    const [pair, domain] = cookie.split("@");
+    const [cookieName, ...rest] = pair.split("=");
+    await context.addCookies([{ name: cookieName, value: rest.join("="), domain, path: "/" }]);
+  }
+}
+
 // ── reloj monotónico, en ms desde el arranque del proceso ────────────────────
 const now = () => Number(process.hrtime.bigint() / 1000n) / 1000;
 
@@ -162,6 +194,7 @@ async function main() {
   // cualquier navegación: pinta el cover negro a document-start, así el video no
   // arranca mostrando el redirect a /login.
   await installOverlay(context, demo);
+  await installAutomation(context);
 
   const page = await context.newPage();
   page.setDefaultTimeout(TIMING.actionTimeout);
@@ -578,8 +611,11 @@ export async function runAction(page, beat, selectors, demoPath, outDir, shots) 
   // La consecuencia declarada. Reemplaza a networkidle y es lo que hace que una
   // demo rota falle en segundos en vez de grabar una pantalla congelada.
   if (beat.awaits) {
+    // `awaitsUpTo` widens the wait for a consequence that is slow on purpose,
+    // such as an AI draft; everything else keeps the fail-fast default.
+    const timeout = beat.awaitsUpTo ? parseDuration(beat.awaitsUpTo) : TIMING.awaitTimeout;
     await page.locator(sel(beat.awaits)).first()
-      .waitFor({ state: "visible", timeout: TIMING.awaitTimeout })
+      .waitFor({ state: "visible", timeout })
       .catch(() => {
         throw new Error(
           `No apareció '${beat.awaits}' después de la acción. La demo se corta acá en vez de grabar una pantalla rota.`,
@@ -787,6 +823,7 @@ async function openPhone(page, phone, { demo, person, device, tmpDir, demoPath, 
   mkdirSync(dir, { recursive: true });
   phone.ctx = await page.context().browser().newContext({
     ...device,
+    baseURL,
     // El overlay inyecta su <style>: una app con CSP por nonce (style-src) lo
     // bloquea y los subtítulos y placas salen como texto suelto. Sólo afecta a
     // este navegador de grabación, no a la app.
@@ -803,6 +840,7 @@ async function openPhone(page, phone, { demo, person, device, tmpDir, demoPath, 
     recordVideo: { dir, size: { ...device.viewport } },
   });
   await installOverlay(phone.ctx, demo);
+  await installAutomation(phone.ctx);
   phone.page = await phone.ctx.newPage();
   phone.page.setDefaultTimeout(TIMING.actionTimeout);
   // Una app desplegada puede tardar más que un click en cargar en frío: la

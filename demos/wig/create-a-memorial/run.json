@@ -1,0 +1,68 @@
+{
+  "id": "create-a-memorial",
+  "title": "A memorial page for her dad, live in a few minutes",
+  "promise": "Ellen builds a memorial page for her father in a few guided steps, adds the service details, and publishes it when she is ready.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T18:28:12.426Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 101240,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 3506323,
+    "sha256": "df3a4fa49bf2306a1bf6b42a8222df1eac90b0e76f78223529b2d36f504c06e2"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "name",
+      "title": "One page for her dad",
+      "proves": "Creating a memorial starts with a guided step, one question at a time.",
+      "watch": "One question per screen, written for someone who is grieving.",
+      "startMs": 2,
+      "endMs": 14218
+    },
+    {
+      "id": "dates",
+      "title": "The dates, and who he was to her",
+      "proves": "Birth and passing dates and the relationship feed the page header.",
+      "watch": null,
+      "startMs": 14218,
+      "endMs": 32900
+    },
+    {
+      "id": "photo",
+      "title": "The photo she loves",
+      "proves": "The portrait is uploaded and framed for the page's circle.",
+      "watch": null,
+      "startMs": 32900,
+      "endMs": 40494
+    },
+    {
+      "id": "theme",
+      "title": "A look that feels like him",
+      "proves": "The theme is chosen up front, and the page stays private until she publishes it.",
+      "watch": "Nothing is public yet; the banner says so.",
+      "startMs": 40494,
+      "endMs": 61355
+    },
+    {
+      "id": "service",
+      "title": "When and where to gather",
+      "proves": "The service is added from the editor, with its date and time zone.",
+      "watch": "The time zone is the place's, so out-of-town guests see the right time.",
+      "startMs": 61355,
+      "endMs": 88117
+    },
+    {
+      "id": "publish",
+      "title": "Live, ready to share",
+      "proves": "One click publishes the page, and it can be unpublished just as easily.",
+      "watch": null,
+      "startMs": 88117,
+      "endMs": 101240
+    }
+  ]
+}

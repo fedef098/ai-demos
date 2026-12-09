@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: notes-and-notifications
+product: BlueButterfly
+archetype: crud
+title: What only she knows, and who should hear the news
+titleCard: false
+promise: >
+  Margaret writes down the practical things only she knows, and lists who should be told
+  and how soon, so her family is not left guessing on the hardest day.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Plan builder): Important
+    Notes and Key Notifications, and how they work together.
+  in:
+    - Writing an important note, shared with her trusted contacts
+    - Adding a person to notify, with the relationship and the timing (immediate or standard)
+    - The ready-made messages, editable
+    - Email All for the family, when the time comes
+  out:
+    - Mentioning vault secrets in a note (the secrets vault videos)
+    - Uploading a CSV of people
+    - Sending the notifications (only after a death is reported)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). A fresh +test owner with the complete plan and no
+    notes or people, created by the seed. Ruth's address is a +test alias.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, the one in her family who knows where everything is.
+    auth: { via: storageState, file: ./seeds/.state/notes-owner.json }
+
+world:
+  seed: ./seeds/notes-and-notifications.mjs
+  assert:
+    - Margaret has the complete plan, no notes and nobody to notify yet
+
+scenes:
+  - id: notes
+    title: "What only she knows"
+    proves: Important Notes holds the practical instructions her family will need.
+    covers: [notes-entry]
+    watch: Notes and Key Notifications are both Complete Plan sections.
+    beats:
+      - as: margaret
+        go: /plan
+        awaits: sidebar-notes
+        say: Some things only Margaret knows. Where the papers are, who to call.
+      - click: sidebar-notes
+        awaits: notes-add-first
+        say: Important Notes is where she writes them down.
+
+  - id: a-note
+    title: "Written once, found when needed"
+    proves: A note has a title and rich text, and is shared with her trusted contacts.
+    covers: [notes-write, notes-share]
+    watch: A note can be kept private instead; only shared notes reach trusted contacts.
+    beats:
+      - click: notes-add-first
+        awaits: notes-title
+      - type: { target: notes-title, text: "Where the papers are" }
+      - type: { target: notes-editor, text: "The will and the deed are in the gray box in the hall closet. Mr. Patel at First National has the spare key." }
+        say: The will, the deed, and who has the spare key.
+      - hover: notes-share
+        say: It's shared, so her trusted contacts can read it when they need it.
+      - click: notes-save
+        awaits: note-papers
+
+  - id: who-to-tell
+    title: "Who should hear the news"
+    proves: Key Notifications lists the people to tell, with their relationship and how soon.
+    covers: [notify-add, notify-timing]
+    watch: Phone numbers get a text message instead of, or as well as, an email.
+    beats:
+      - click: sidebar-notify
+        awaits: notify-add-first
+        say: Key Notifications is her list of who should hear the news, and how soon.
+      - click: notify-add-first
+        awaits: notify-first
+      - type: { target: notify-first, text: "Ruth" }
+      - type: { target: notify-last, text: "Delaney" }
+      - type: { target: notify-email, text: "federicofiorottowork+ruth+test@gmail.com" }
+        say: Ruth has been her best friend for fifty years.
+      - click: notify-relationship
+        awaits: notify-rel-friend
+      - click: notify-rel-friend
+      - click: notify-timing
+        awaits: notify-timing-immediate
+        say: Some people should hear within hours. Others, when the family feels it's right.
+      - click: notify-timing-immediate
+        say: Ruth hears right away.
+      - click: notify-save
+        awaits: notify-row-ruth
+
+  - id: the-message
+    title: "The message is already written"
+    objection: true
+    proves: The notification messages are ready-made and editable, so nobody has to write them that day.
+    covers: [notify-templates]
+    watch: Placeholders fill in the name and the memorial page link when it is sent.
+    beats:
+      - click: notify-templates
+        awaits: notify-templates-open
+        say: Nobody should have to write that message on the hardest day. It's already written.
+      - hover: notify-templates-body
+        say: She can change the wording, for an email, a text, or her memorial page.
+      - click: notify-templates-close
+        awaits: notify-email-all
+
+  - id: when-it-comes
+    title: "One button for her family"
+    proves: When the time comes, the family sends every notification at once.
+    covers: [notify-send-all]
+    watch: Sending is only possible once a death is reported; nothing goes out early.
+    hold: 2s
+    beats:
+      - hover: notify-email-all
+        say: And when the time comes, her family sends them all with one button.

@@ -1,0 +1,60 @@
+{
+  "id": "photos",
+  "title": "Her photos, with their stories and where each one goes",
+  "promise": "Margaret uploads the photos she wants remembered, writes the story behind each one and says where it goes, so her family never has to search old albums.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T17:48:16.519Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 92760,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 4478935,
+    "sha256": "9b4fb5fb4dfc121fc1587cc7480bb95eca8c6863f0eb0db83fae9767a1f86569"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "from-plan",
+      "title": "The photos she wants remembered",
+      "proves": "Photos is its own section of the plan.",
+      "watch": "Photos is a Complete Plan section.",
+      "startMs": 2,
+      "endMs": 16720
+    },
+    {
+      "id": "program",
+      "title": "One portrait for the program",
+      "proves": "A photo is uploaded with a name, a caption and the place it goes.",
+      "watch": "HEIC from an iPhone is accepted too.",
+      "startMs": 16720,
+      "endMs": 37252
+    },
+    {
+      "id": "slideshow",
+      "title": "The slideshow, one memory at a time",
+      "proves": "The slideshow is built from photos she picks, each with its own story.",
+      "watch": "Slideshow is the default place for a new photo.",
+      "startMs": 37252,
+      "endMs": 69494
+    },
+    {
+      "id": "story",
+      "title": "Not just a photo",
+      "proves": "The caption stays with each photo, so whoever builds the slideshow knows the story.",
+      "watch": "Whoever prepares the service sees the same captions in the shared plan.",
+      "startMs": 69494,
+      "endMs": 80943
+    },
+    {
+      "id": "recap",
+      "title": "Ready for the people planning the day",
+      "proves": "The photos are in the plan recap her family reads.",
+      "watch": "The recap is the page her trusted contacts read.",
+      "startMs": 80943,
+      "endMs": 92760
+    }
+  ]
+}

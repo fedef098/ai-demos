@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: tributes
+product: BlueButterfly
+archetype: crud
+title: A friend's words, on the page once the family says yes
+titleCard: false
+promise: >
+  A friend leaves a condolence on Tom's memorial page from her phone, and it appears only
+  after his daughter approves it.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Tributes): how visitors leave
+    condolences and how the family moderates them.
+  in:
+    - A visitor leaving a condolence on the public page, from a phone
+    - The pending state the visitor sees
+    - The family's review queue (approve or decline, who wrote it)
+    - The approved condolence on the page
+  out:
+    - Photos and videos attached to a tribute
+    - Creating and publishing the page (the memorial video)
+    - Gifts, flowers and donations
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). The seed creates a +test account with Tom's page on the
+    full package, already published. Ruth's address is a +test alias.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: ellen
+    name: Ellen Hayes
+    context: Tom's daughter. She runs his memorial page.
+    auth: { via: storageState, file: ./seeds/.state/tributes-owner.json }
+  - as: ruth
+    name: Ruth Delaney
+    context: An old friend of Tom's. She got the link to his page in a text.
+    device: iphone
+    label: Ruth, a friend
+    auth: { via: none }
+
+world:
+  seed: ./seeds/tributes.mjs
+  assert:
+    - Tom's memorial page is published, on the full package, with no condolences yet
+
+scenes:
+  - id: visit
+    title: "The link the family shared"
+    proves: Anyone with the link opens the page on their phone, no account needed.
+    covers: [tribute-visit]
+    beats:
+      - as: ruth
+        go: /memorial/${MEMORIAL_SLUG}
+        awaits: trib-open
+        say: Ruth, an old friend of Tom's, opens his page from the link the family sent.
+      - scroll: trib-open
+        say: She doesn't need an account to leave a few words.
+
+  - id: write
+    title: "A few words for the family"
+    proves: The condolence form takes a name, an email and a message.
+    covers: [tribute-create]
+    watch: Her email is never shown publicly.
+    beats:
+      - click: trib-open
+        awaits: trib-name
+      - type: { target: trib-name, text: "Ruth Delaney" }
+      - type: { target: trib-email, text: "federicofiorottowork+ruth+test@gmail.com" }
+      - type: { target: trib-message, text: "Tom taught my son to love history and to fish. We will miss him every Saturday on the lake." }
+        say: She writes what Tom meant to her family.
+      - click: trib-submit
+        awaits: trib-pending
+        say: It waits for the family's approval before anyone else can see it.
+
+  - id: review
+    title: "Nothing goes up without Ellen"
+    objection: true
+    proves: The family reviews every post first, and sees who wrote it.
+    covers: [tribute-moderation]
+    watch: Visitors' emails stay private; only the family sees them.
+    beats:
+      - as: ellen
+        go: /memorials/${MEMORIAL_ID}/tributes
+        awaits: trib-review-row
+        say: Tom's daughter, Ellen, gets it in her review queue.
+      - hover: trib-contributor
+        say: She sees who wrote it, and the email Ruth left, before anyone else sees a word.
+      - click: trib-approve
+        awaits: trib-published-one
+        say: She approves it with one click. A stranger's post could be declined just as fast.
+
+  - id: on-the-page
+    title: "On Tom's page"
+    proves: Once approved, the condolence appears on the public page.
+    covers: [tribute-published]
+    hold: 2s
+    beats:
+      - as: ruth
+        go: /memorial/${MEMORIAL_SLUG}
+        awaits: trib-card
+        say: Now Ruth's words are on Tom's page,
+      - scroll: trib-card
+        say: for everyone who loved him to read.

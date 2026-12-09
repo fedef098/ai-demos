@@ -1,0 +1,60 @@
+{
+  "id": "payments",
+  "title": "One payment, the whole plan unlocked",
+  "promise": "Margaret, on the free plan, sees the three plan prices, applies a discount code, pays once and gets every section of her plan.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T18:31:23.219Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 61160,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 2623951,
+    "sha256": "46de77a739cab87d7f8c1d5e2ec5345b290fa0a2f31eee6351de1210df807b5a"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "locked",
+      "title": "Where the free plan ends",
+      "proves": "Reaching a premium section opens the offer, with what the plan unlocks.",
+      "watch": "The free plan covers the first three sections.",
+      "startMs": 2,
+      "endMs": 11125
+    },
+    {
+      "id": "prices",
+      "title": "One payment, not a subscription",
+      "proves": "Three tiers with one-time prices, the shared ones discounted per account.",
+      "watch": null,
+      "startMs": 11125,
+      "endMs": 20403
+    },
+    {
+      "id": "code",
+      "title": "Her discount, before she pays",
+      "proves": "A promotion code is checked and applied to every price before checkout.",
+      "watch": "A wrong code says so on the spot; it is never discovered at the card step.",
+      "startMs": 20403,
+      "endMs": 28735
+    },
+    {
+      "id": "pay",
+      "title": "Pay once",
+      "proves": "The card is paid inside BlueButterfly, without leaving the page.",
+      "watch": "Stripe sandbox, test card.",
+      "startMs": 28735,
+      "endMs": 48605
+    },
+    {
+      "id": "unlocked",
+      "title": "Every section open",
+      "proves": "Right after paying, the premium sections open.",
+      "watch": null,
+      "startMs": 48605,
+      "endMs": 61160
+    }
+  ]
+}

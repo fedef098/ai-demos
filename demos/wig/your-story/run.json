@@ -1,0 +1,60 @@
+{
+  "id": "your-story",
+  "title": "Her life story, in her words, and the first draft of her obituary",
+  "promise": "Margaret writes her story the way she would tell it, BlueButterfly sorts it into her life story, and a first draft of her obituary comes out of her own words.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T17:51:48.418Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 85480,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 4030208,
+    "sha256": "5a7ce91cb307529676ffd4dfb7cd76232f4e98fc7147775fb81d6dad6ddcb8d5"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "from-plan",
+      "title": "Her story, told her way",
+      "proves": "Life Story is its own section, in five parts.",
+      "watch": "The five parts are who she is, loved ones, milestones, character and legacy.",
+      "startMs": 2,
+      "endMs": 17619
+    },
+    {
+      "id": "write",
+      "title": "She just writes",
+      "proves": "She can write her story as free text instead of filling in each part.",
+      "watch": "Record story does the same by voice.",
+      "startMs": 17619,
+      "endMs": 36627
+    },
+    {
+      "id": "found",
+      "title": "Nothing saved until she sees it",
+      "proves": "What the AI found is shown to her before anything is saved, and stays editable.",
+      "watch": "If a new answer contradicts one she already gave, she is asked which to keep.",
+      "startMs": 36627,
+      "endMs": 54215
+    },
+    {
+      "id": "obituary",
+      "title": "A first draft, from her own words",
+      "proves": "The obituary is drafted from her story, in the tone she picks.",
+      "watch": "Memoir and eulogy are drafted the same way.",
+      "startMs": 54215,
+      "endMs": 70418
+    },
+    {
+      "id": "editor",
+      "title": "Hers to change",
+      "proves": "The draft opens in an editor; she can change it, print it and save it.",
+      "watch": "Saving a new draft over an old one asks first.",
+      "startMs": 70418,
+      "endMs": 85480
+    }
+  ]
+}

@@ -30,3 +30,165 @@ capabilities:
   - id: vault-no-access
     title: A contact without access sees the tag, never the value
     priority: high
+  - id: start-intent
+    title: The start flow asks why the visitor came and shapes the rest around it
+    priority: high
+  - id: start-priority
+    title: What matters most picks the recommended first task
+    priority: medium
+  - id: start-tasks
+    title: A short list of first tasks, with Premium ones marked up front
+    priority: medium
+  - id: start-burial-choices
+    title: Burial choices before an account, branching on each answer
+    priority: high
+  - id: start-account
+    title: The account is asked for only after a first choice is made
+    priority: high
+  - id: start-draft-carryover
+    title: Answers given before signup are in the plan when it opens
+    priority: high
+  - id: plan-dashboard
+    title: The plan dashboard with a summary of what is decided
+    priority: high
+  - id: plan-sections
+    title: Free sections and the ones that come with the complete plan
+    priority: medium
+  - id: april-entry
+    title: April is one click away from every plan page
+    priority: medium
+  - id: music-entry
+    title: Music is part of the service section of the plan
+    priority: medium
+  - id: music-curated-playlists
+    title: Curated playlists for funerals and memorials
+    priority: high
+  - id: music-search
+    title: Search any song, artist or album
+    priority: high
+  - id: music-categories
+    title: Each song placed in a moment of the service
+    priority: high
+  - id: music-let-loved-decide
+    title: Leave the music to loved ones
+    priority: low
+  - id: music-recap
+    title: The songs appear in the plan recap
+    priority: medium
+  - id: photos-entry
+    title: Photos is its own section of the plan
+    priority: low
+  - id: photos-upload
+    title: Upload a photo with a name and a caption
+    priority: high
+  - id: photos-placements
+    title: Each photo goes to a place (slideshow, program, obituary, sign, memorial page)
+    priority: high
+  - id: photos-slideshow
+    title: Build the slideshow and play it
+    priority: medium
+  - id: photos-captions
+    title: The story behind each photo stays with it
+    priority: medium
+  - id: photos-recap
+    title: The photos appear in the plan recap
+    priority: medium
+  - id: story-entry
+    title: Life Story in five parts
+    priority: medium
+  - id: story-write
+    title: Write the story as free text instead of filling forms
+    priority: high
+  - id: story-extraction-review
+    title: What the AI found is reviewed before saving
+    priority: high
+  - id: obituary-draft
+    title: Obituary drafted from the story, in a chosen tone
+    priority: high
+  - id: obituary-edit
+    title: Edit, print and save the obituary draft
+    priority: medium
+  - id: notes-write
+    title: Write an important note with rich text
+    priority: high
+  - id: notes-share
+    title: Share a note with trusted contacts, or keep it private
+    priority: medium
+  - id: notify-add
+    title: Add a person to notify, with the relationship
+    priority: high
+  - id: notify-timing
+    title: Immediate or standard timing for each person
+    priority: high
+  - id: notify-templates
+    title: Ready-made, editable notification messages
+    priority: medium
+  - id: notify-send-all
+    title: The family sends every notification at once
+    priority: medium
+  - id: notes-entry
+    title: Important Notes is its own section
+    priority: low
+  - id: tc-entry
+    title: Trusted Contacts is part of every plan
+    priority: low
+  - id: tc-add
+    title: Add a trusted contact
+    priority: high
+  - id: tc-access
+    title: Full access, or chosen sections now and everything later
+    priority: high
+  - id: tc-sections
+    title: View or edit, section by section
+    priority: medium
+  - id: tc-invite
+    title: Invitation by email, Pending until set up
+    priority: medium
+  - id: memorial-create
+    title: Guided creation of a memorial page
+    priority: high
+  - id: memorial-photo
+    title: Portrait upload and framing
+    priority: medium
+  - id: memorial-theme
+    title: Theme chosen during creation
+    priority: medium
+  - id: memorial-preview
+    title: Private preview before publishing
+    priority: high
+  - id: memorial-edit
+    title: Editor with sections
+    priority: high
+  - id: memorial-services
+    title: Services with date and the place's time zone
+    priority: medium
+  - id: memorial-publish
+    title: Publish and unpublish in one click
+    priority: high
+  - id: tribute-visit
+    title: Public memorial page, no account needed
+    priority: medium
+  - id: tribute-create
+    title: Leave a condolence
+    priority: high
+  - id: tribute-moderation
+    title: Family approves every post first
+    priority: high
+  - id: tribute-published
+    title: Approved condolences on the page
+    priority: medium
+  - id: pay-gate
+    title: Free plan reaching a premium section
+    priority: medium
+  - id: pay-pricing
+    title: Single, Double and Family one-time prices
+    priority: high
+  - id: pay-promo
+    title: Promotion codes applied before checkout
+    priority: high
+  - id: pay-checkout
+    title: Card payment inside the app
+    priority: high
+  - id: pay-unlocked
+    title: Premium sections open right after paying
+    priority: medium

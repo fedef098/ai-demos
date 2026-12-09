@@ -1,0 +1,52 @@
+{
+  "id": "tributes",
+  "title": "A friend's words, on the page once the family says yes",
+  "promise": "A friend leaves a condolence on Tom's memorial page from her phone, and it appears only after his daughter approves it.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T18:54:12.560Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 65800,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 1947749,
+    "sha256": "71f9997fc4e003f165e0e8847d9d9b802bbf0117f7b735544a9fcfab112d527f"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "visit",
+      "title": "The link the family shared",
+      "proves": "Anyone with the link opens the page on their phone, no account needed.",
+      "watch": null,
+      "startMs": 6,
+      "endMs": 14079
+    },
+    {
+      "id": "write",
+      "title": "A few words for the family",
+      "proves": "The condolence form takes a name, an email and a message.",
+      "watch": "Her email is never shown publicly.",
+      "startMs": 14079,
+      "endMs": 29977
+    },
+    {
+      "id": "review",
+      "title": "Nothing goes up without Ellen",
+      "proves": "The family reviews every post first, and sees who wrote it.",
+      "watch": "Visitors' emails stay private; only the family sees them.",
+      "startMs": 29977,
+      "endMs": 50125
+    },
+    {
+      "id": "on-the-page",
+      "title": "On Tom's page",
+      "proves": "Once approved, the condolence appears on the public page.",
+      "watch": null,
+      "startMs": 50125,
+      "endMs": 65800
+    }
+  ]
+}

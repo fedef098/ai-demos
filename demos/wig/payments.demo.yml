@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: payments
+product: BlueButterfly
+archetype: checkout
+title: One payment, the whole plan unlocked
+titleCard: false
+promise: >
+  Margaret, on the free plan, sees the three plan prices, applies a discount code, pays once
+  and gets every section of her plan.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Payments and Pricing): what a
+    free user sees when she reaches a premium section, and how she pays.
+  in:
+    - The free plan reaching a premium section
+    - Single, Double and Family prices, one-time
+    - A promotion code applied to every price before paying
+    - Card payment and the unlocked plan
+  out:
+    - Memorial page packages (a separate purchase)
+    - Refunds and the admin side of payments (the Admin video)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com) with Stripe in sandbox mode and the 4242 test card. A
+    fresh +test owner on the free plan, created by the seed. The code is QA's sandbox code.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, started her plan on the free tier and wants to finish it.
+    auth: { via: storageState, file: ./seeds/.state/pay-owner.json }
+
+world:
+  seed: ./seeds/payments.mjs
+  assert:
+    - Margaret is on the free plan
+
+scenes:
+  - id: locked
+    title: "Where the free plan ends"
+    proves: Reaching a premium section opens the offer, with what the plan unlocks.
+    covers: [pay-gate]
+    watch: The free plan covers the first three sections.
+    beats:
+      - as: margaret
+        go: /plan
+        awaits: pay-sidebar-service
+        say: Margaret started her plan for free. The first sections are hers to fill in.
+      - click: pay-sidebar-service
+        awaits: pay-tiers
+        say: The service is part of the full plan, so she sees what it unlocks.
+
+  - id: prices
+    title: "One payment, not a subscription"
+    proves: Three tiers with one-time prices, the shared ones discounted per account.
+    covers: [pay-pricing]
+    beats:
+      - hover: pay-tier-single
+        say: A single plan is one payment, not a subscription.
+      - hover: pay-tier-family
+        say: A couple or a family can share a plan for less per person.
+
+  - id: code
+    title: "Her discount, before she pays"
+    objection: true
+    proves: A promotion code is checked and applied to every price before checkout.
+    covers: [pay-promo]
+    watch: A wrong code says so on the spot; it is never discovered at the card step.
+    beats:
+      - type: { target: pay-promo-input, text: "${PROMO_CODE}" }
+        say: She has a discount code.
+      - click: pay-promo-apply
+        awaits: pay-price-discounted
+        say: Every price updates right away, so she knows exactly what she'll pay.
+
+  - id: pay
+    title: "Pay once"
+    proves: The card is paid inside BlueButterfly, without leaving the page.
+    covers: [pay-checkout]
+    watch: Stripe sandbox, test card.
+    beats:
+      - click: pay-unlock-single
+        awaits: pay-card-number
+        say: She chooses the single plan and pays by card, without leaving the page.
+      - type: { target: pay-card-number, text: "4242424242424242" }
+      - type: { target: pay-card-expiry, text: "1230" }
+      - type: { target: pay-card-cvc, text: "123" }
+      - select: { target: pay-card-country, value: "US" }
+      - type: { target: pay-card-zip, text: "45402" }
+      - click: pay-submit
+        awaits: pay-success
+        awaitsUpTo: 30s
+        say: Paid. Her plan is now the full plan.
+
+  - id: unlocked
+    title: "Every section open"
+    proves: Right after paying, the premium sections open.
+    covers: [pay-unlocked]
+    hold: 2s
+    beats:
+      - click: pay-continue
+      - click: pay-sidebar-service
+        awaits: pay-service-step
+        say: The service, the photos, the letters. Everything is open for her now.

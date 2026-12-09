@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: photos
+product: BlueButterfly
+archetype: crud
+title: Her photos, with their stories and where each one goes
+titleCard: false
+promise: >
+  Margaret uploads the photos she wants remembered, writes the story behind each one and
+  says where it goes, so her family never has to search old albums.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Photos): how the owner
+    gathers and places her photos today.
+  in:
+    - Getting to Photos from the plan dashboard
+    - The places a photo can go (slideshow, service program, obituary, large sign, memorial page)
+    - Uploading a photo with a name, a caption and its place
+    - Building the slideshow
+    - Show as slideshow and Download all
+    - The photos in the plan recap
+  out:
+    - Groups and reordering by drag
+    - The Life Story Library (its own video, Your Story)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). A fresh +test owner with the complete plan, created
+    by the seed, with no photos yet. The photos are the product's own AI-generated template samples.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, planning her own service ahead of time, with the complete plan.
+    auth: { via: storageState, file: ./seeds/.state/photos-owner.json }
+
+world:
+  seed: ./seeds/photos.mjs
+  assert:
+    - Margaret has the complete plan and no photos yet
+
+scenes:
+  - id: from-plan
+    title: "The photos she wants remembered"
+    proves: Photos is its own section of the plan.
+    covers: [photos-entry]
+    watch: Photos is a Complete Plan section.
+    beats:
+      - as: margaret
+        go: /plan
+        awaits: sidebar-photos
+        say: Margaret is choosing the photos she wants remembered.
+      - click: sidebar-photos
+        awaits: photos-tab-slideshow
+      - hover: photos-tab-slideshow
+        say: Each photo has a place. The slideshow, the service program,
+      - hover: photos-tab-memorial
+        say: the obituary, a sign at the service, or her memorial page.
+
+  - id: program
+    title: "One portrait for the program"
+    proves: A photo is uploaded with a name, a caption and the place it goes.
+    covers: [photos-upload, photos-placements]
+    watch: HEIC from an iPhone is accepted too.
+    beats:
+      - click: photos-upload-first
+        awaits: photo-drop
+        say: She starts with the portrait she wants on the service program.
+      - upload: { target: photo-drop, file: ./assets/photos/margaret-portrait.jpg }
+        awaits: photo-preview
+      - type: { target: photo-name, text: "Margaret, 2019" }
+      - type: { target: photo-caption, text: "The one I'd like on the program." }
+        say: A name and a caption, so her family knows why she chose it.
+      - click: photo-placement
+        awaits: photo-placement-program
+      - click: photo-placement-program
+        say: And exactly where it goes.
+      - click: photo-add
+        awaits: photos-tab-program-one
+
+  - id: slideshow
+    title: "The slideshow, one memory at a time"
+    proves: The slideshow is built from photos she picks, each with its own story.
+    covers: [photos-upload, photos-slideshow]
+    watch: Slideshow is the default place for a new photo.
+    beats:
+      - click: photos-tab-slideshow
+        awaits: photos-upload-first
+        say: For the slideshow, the moments she wants people to see.
+      - click: photos-upload-first
+        awaits: photo-drop
+      - upload: { target: photo-drop, file: ./assets/photos/family-dinner.jpg }
+        awaits: photo-preview
+      - type: { target: photo-name, text: "Sunday dinner" }
+      - type: { target: photo-caption, text: "Every Sunday, everyone at our table." }
+      - click: photo-add
+        awaits: slideshow-dinner
+        say: Sunday dinners, with everyone at the table.
+      - click: photos-add-more
+        awaits: photo-drop
+      - upload: { target: photo-drop, file: ./assets/photos/her-garden.jpg }
+        awaits: photo-preview
+      - type: { target: photo-name, text: "My roses" }
+      - type: { target: photo-caption, text: "Let the grandkids take cuttings." }
+      - click: photo-add
+        awaits: slideshow-roses
+        say: And her roses, with a wish for the grandchildren.
+
+  - id: story
+    title: "Not just a photo"
+    objection: true
+    proves: The caption stays with each photo, so whoever builds the slideshow knows the story.
+    covers: [photos-captions]
+    watch: Whoever prepares the service sees the same captions in the shared plan.
+    beats:
+      - hover: slideshow-dinner-caption
+        say: A photo on its own can't say why it matters. Her caption travels with it.
+      - hover: photos-show-slideshow
+        say: She can play them as a slideshow, and her family can download them all at once.
+
+  - id: recap
+    title: "Ready for the people planning the day"
+    proves: The photos are in the plan recap her family reads.
+    covers: [photos-recap]
+    watch: The recap is the page her trusted contacts read.
+    hold: 2s
+    beats:
+      - click: view-plan
+        awaits: recap-photos
+      - hover: recap-photos
+        say: And they're in her plan recap, ready for the people who'll plan the day.

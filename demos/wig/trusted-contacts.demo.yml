@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: trusted-contacts
+product: BlueButterfly
+archetype: admin-panel
+title: Who she trusts with her plan, and how much they see now
+titleCard: false
+promise: >
+  Margaret names her daughter as a trusted contact and decides what Ellen can see or edit
+  today, knowing Ellen gets everything when the time comes.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Trusted contacts): how the
+    owner adds a trusted contact and sets their access.
+  in:
+    - Getting to Trusted Contacts from the plan dashboard
+    - Adding a contact (name, email)
+    - Full access, or selected sections to view or edit now
+    - Full access when the time comes
+    - The email invitation and the Pending state
+  out:
+    - The contact's side (accepting the invitation and setting up the security key)
+    - Sharing vault secrets with a contact (the secrets vault videos)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). A fresh +test owner with the complete plan and no
+    trusted contacts, created by the seed. Ellen's address is a +test alias.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, choosing her daughter Ellen to carry out her wishes.
+    auth: { via: storageState, file: ./seeds/.state/tc-owner.json }
+
+world:
+  seed: ./seeds/trusted-contacts.mjs
+  assert:
+    - Margaret has the complete plan and no trusted contacts yet
+
+scenes:
+  - id: from-plan
+    title: "The person who carries out her wishes"
+    proves: Trusted Contacts is where the owner names who will act on her plan.
+    covers: [tc-entry]
+    watch: Trusted Contacts is free, part of every plan.
+    beats:
+      - as: margaret
+        go: /plan
+        awaits: sidebar-trusted
+        say: A plan only helps if someone can find it. Margaret chooses who that will be.
+      - click: sidebar-trusted
+        awaits: tc-add-first
+        say: A trusted contact is the person who carries out her wishes.
+
+  - id: add
+    title: "Her daughter, Ellen"
+    proves: A contact is added with a name and an email.
+    covers: [tc-add]
+    watch: A phone number is optional.
+    beats:
+      - click: tc-add-first
+        awaits: tc-name
+      - type: { target: tc-name, text: "Ellen Hayes" }
+      - type: { target: tc-email, text: "federicofiorottowork+ellen+test@gmail.com" }
+        say: She picks her daughter, Ellen.
+      - click: tc-continue
+        awaits: tc-full-access
+
+  - id: access
+    title: "Some of it now, all of it later"
+    objection: true
+    proves: The owner decides which sections the contact can view or edit today; full access comes when the time comes.
+    covers: [tc-access, tc-sections]
+    watch: Access can be changed at any time from the contact's card.
+    beats:
+      - hover: tc-full-access
+        say: Ellen could see everything today. But some things Margaret isn't ready to share yet.
+      - click: tc-selected
+        awaits: tc-section-service
+        say: So she chooses, section by section.
+      - click: tc-section-service
+      - click: tc-section-service-edit
+        say: Ellen can help plan the service now,
+      - click: tc-section-body
+      - click: tc-section-body-view
+        say: and see her burial wishes, without changing them.
+      - hover: tc-selected
+        say: When the time comes, Ellen gets full access to everything.
+
+  - id: invite
+    title: "An invitation, not a password"
+    proves: The contact is invited by email and shows as Pending until she sets up her own access.
+    covers: [tc-invite]
+    watch: Ellen sets up her own sign-in and a security key; Margaret never shares a password.
+    hold: 2s
+    beats:
+      - click: tc-add
+        awaits: tc-pending
+        awaitsUpTo: 20s
+        say: Ellen gets an invitation by email, and shows as pending until she sets up her access.
+      - hover: tc-card
+        say: Margaret never has to share a password. And she can change Ellen's access at any time.

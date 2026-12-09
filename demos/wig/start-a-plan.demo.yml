@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: start-a-plan
+product: BlueButterfly
+archetype: login-onboarding
+title: Starting a plan, from the first question to her dashboard
+titleCard: false
+promise: >
+  Margaret answers a few gentle questions, makes her first real choice before she even has
+  an account, and lands on a plan that already holds it.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Plan builder): how someone
+    starts planning ahead today, from the first screen to their dashboard.
+  in:
+    - The way in from the home page and the four reasons to come (plan ahead chosen)
+    - What matters most to her
+    - Picking one small task, with the free and the Premium ones side by side
+    - The burial choices task, the cremation path, five questions
+    - Creating the account, for real, on camera
+    - The dashboard her answers land on, the free and the locked sections, April, Preview Plan
+  out:
+    - Paying for a plan (its own video, Payments + Pricing)
+    - The other three ways in (organize a service, memorial page, gifts)
+    - The email confirmation (QA's automation mode creates the account already confirmed)
+    - The trusted-contact and service-type tasks (their own videos)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). The account is created on camera with a fresh
+    +test alias of the team mailbox each run, so it stays out of the metrics.
+  approved_by: "Federico, 2026-12-08"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella, chosen by Federico 2026-12-08
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, planning ahead so her two children never have to guess what she wanted.
+    auth: { via: none }
+
+world:
+  seed: ./seeds/start-a-plan.mjs
+  assert:
+    - A fresh, unused +test email and password for Margaret are in DEMO_VARS
+
+scenes:
+  - id: way-in
+    title: "Four reasons to come"
+    proves: One entry asks why the visitor is here and shapes the rest of the flow around it.
+    covers: [start-intent]
+    watch: The home page Get started button is the main way in for a new visitor.
+    beats:
+      - as: margaret
+        go: /
+        awaits: home-start
+        say: Margaret wants her children to know exactly what she'd like, without guessing.
+      - click: home-start
+        awaits: intent-plan
+        say: A short welcome first, the way you'd greet someone at the door.
+      - wait: 4s
+        say: Then BlueButterfly asks why she's here.
+      - click: intent-plan
+        say: Planning ahead, a service to organize now, a memorial, or a gift.
+      - click: intent-continue
+        awaits: priority-stress
+
+  - id: priority
+    title: "What matters most"
+    proves: The flow asks what she cares about and recommends the first task from it.
+    covers: [start-priority]
+    watch: The priority picks which task is marked recommended on the next screen.
+    beats:
+      - click: priority-stress
+        say: Then what matters most to her. For Margaret, sparing her family the stress.
+      - click: priority-continue
+        awaits: task-burial
+
+  - id: tasks
+    title: "One small task to begin"
+    proves: She starts with one task, recommended from her answer; Premium ones are visible and marked.
+    covers: [start-tasks]
+    watch: The service-type task is Premium; tapping Unlock opens the plans, covered in the payments video.
+    beats:
+      - hover: task-burial
+        say: Instead of a long form, she picks one small task. This one is recommended for her.
+      - hover: task-premium
+        say: Some tasks come with the full plan, and they're marked so she knows up front.
+      - click: task-burial
+        awaits: remains-cremation
+
+  - id: choices
+    title: "Her first real decision"
+    proves: The burial-choices task branches on her answers; cremation leads to method, provider, urn and ashes.
+    covers: [start-burial-choices]
+    watch: Every option has a Learn more; she can skip and come back.
+    beats:
+      - click: remains-cremation
+        say: She chooses cremation, and the next questions follow from that.
+      - click: choices-continue
+        awaits: method-traditional
+      - click: method-traditional
+      - click: choices-continue
+        awaits: provider-funeral-home
+      - click: provider-funeral-home
+        say: Who handles it, what kind of urn, and what happens to the ashes.
+      - click: choices-continue
+        awaits: urn-first
+      - click: urn-first
+      - click: choices-continue
+        awaits: ashes-nature
+      - click: ashes-nature
+        say: Scattered in nature. That's a wish her children would never have to argue about.
+      - click: choices-continue
+        awaits: tasks-create-account
+
+  - id: account
+    title: "An account only when there's something to keep"
+    proves: The account is asked for after she has made a choice, not before.
+    covers: [start-account]
+    watch: QA automation mode creates the account already confirmed; in real life she confirms by email.
+    beats:
+      - hover: task-burial-done
+        say: Her first task is done. Only now does BlueButterfly ask her to save it.
+      - click: tasks-create-account
+        awaits: signup-first-name
+      - type: { target: signup-first-name, text: "Margaret" }
+      - type: { target: signup-last-name, text: "Hayes" }
+      - type: { target: signup-email, text: "${SIGNUP_EMAIL}" }
+        say: A name, an email and a password.
+      - type: { target: signup-password, text: "${SIGNUP_PASSWORD}" }
+      - type: { target: signup-confirm-password, text: "${SIGNUP_PASSWORD}" }
+      - click: signup-coppa
+      - click: signup-submit
+        awaits: dashboard-summary
+
+  - id: kept
+    title: "Nothing she said is lost"
+    objection: true
+    proves: The answers she gave before having an account are already in her plan when it opens.
+    covers: [start-draft-carryover, plan-dashboard]
+    watch: The summary line is the burial-choices task, written to the plan at signup.
+    hold: 2s
+    beats:
+      - hover: dashboard-summary
+        say: Her plan opens with her choice already in it. Cremation, the urn, scattered in nature.
+
+  - id: dashboard
+    title: "Her plan, one section at a time"
+    proves: The dashboard shows what she can fill today, what the full plan adds, and April to help.
+    covers: [plan-dashboard, plan-sections, april-entry]
+    watch: Trusted Contacts, Religious Preferences and Physical Being are free; the rest unlock with a plan.
+    beats:
+      - hover: sidebar-free
+        say: On the left, the sections she can fill today, like her trusted contacts and her faith.
+      - hover: sidebar-locked
+        say: Service, photos, letters and her life story come with the complete plan.
+      - hover: april-entry
+        say: And April is always one click away, to answer a question or fill a section with her.
+      - click: view-plan
+        awaits: plan-preview
+        say: View plan shows what her family will read, and it grows with every section she adds.

@@ -1,0 +1,60 @@
+{
+  "id": "notes-and-notifications",
+  "title": "What only she knows, and who should hear the news",
+  "promise": "Margaret writes down the practical things only she knows, and lists who should be told and how soon, so her family is not left guessing on the hardest day.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T18:08:56.154Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 78720,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 3307582,
+    "sha256": "e9d60586c308f16fa3b0033c8358d08ad6af9c1890f3d4c4588dc4af4e3079d8"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "notes",
+      "title": "What only she knows",
+      "proves": "Important Notes holds the practical instructions her family will need.",
+      "watch": "Notes and Key Notifications are both Complete Plan sections.",
+      "startMs": 1,
+      "endMs": 9277
+    },
+    {
+      "id": "a-note",
+      "title": "Written once, found when needed",
+      "proves": "A note has a title and rich text, and is shared with her trusted contacts.",
+      "watch": "A note can be kept private instead; only shared notes reach trusted contacts.",
+      "startMs": 9277,
+      "endMs": 25669
+    },
+    {
+      "id": "who-to-tell",
+      "title": "Who should hear the news",
+      "proves": "Key Notifications lists the people to tell, with their relationship and how soon.",
+      "watch": "Phone numbers get a text message instead of, or as well as, an email.",
+      "startMs": 25669,
+      "endMs": 55499
+    },
+    {
+      "id": "the-message",
+      "title": "The message is already written",
+      "proves": "The notification messages are ready-made and editable, so nobody has to write them that day.",
+      "watch": "Placeholders fill in the name and the memorial page link when it is sent.",
+      "startMs": 55499,
+      "endMs": 68840
+    },
+    {
+      "id": "when-it-comes",
+      "title": "One button for her family",
+      "proves": "When the time comes, the family sends every notification at once.",
+      "watch": "Sending is only possible once a death is reported; nothing goes out early.",
+      "startMs": 68840,
+      "endMs": 78720
+    }
+  ]
+}

@@ -18,7 +18,7 @@ import { loadDemo, lint } from "./lint.mjs";
 // runAction se importa del grabador A PROPÓSITO: las dos etapas tienen que
 // ejecutar exactamente las mismas acciones. Si divergieran, `--check` podría dar
 // verde y la grabación fallar igual, que es justo lo que esta etapa evita.
-import { runAction, authenticate, demoUserAgent, installFixtures, deviceOf, expandVars, fakeMediaArgs } from "./record.mjs";
+import { runAction, authenticate, demoUserAgent, installFixtures, installAutomation, deviceOf, expandVars, fakeMediaArgs } from "./record.mjs";
 
 const playwright = requireDep("@playwright/test");
 if (!playwright) die(missingDepMessage("@playwright/test"));
@@ -60,6 +60,7 @@ async function main() {
     locale: demo.locale ?? "es-AR",
     timezoneId: demo.timezone ?? "America/Argentina/Buenos_Aires",
   });
+  await installAutomation(context);
   const page = await context.newPage();
   page.setDefaultTimeout(TARGET_TIMEOUT);
   page.setDefaultNavigationTimeout(20000); // QA en frío tarda 3–4 s en cargar una página; eso no es un target roto
@@ -92,11 +93,13 @@ async function main() {
             if (!phone) {
               phone = await browser.newContext({
                 ...device,
+                baseURL,
                 bypassCSP: true,
                 locale: person.locale ?? demo.locale ?? "es-AR",
                 timezoneId: person.timezone ?? demo.timezone ?? "America/Argentina/Buenos_Aires",
                 ...(person.geolocation ? { geolocation: person.geolocation, permissions: ["geolocation"] } : {}),
               });
+              await installAutomation(phone);
               const p = await phone.newPage();
               p.setDefaultTimeout(TARGET_TIMEOUT);
               p.setDefaultNavigationTimeout(20000);

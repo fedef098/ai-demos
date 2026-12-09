@@ -246,6 +246,7 @@
         "highlight": { "type": "string", "description": "Target a resaltar con un halo." },
         "awaits": { "type": "string", "description": "Target que prueba que la acción surtió efecto. Reemplaza a networkidle." },
         "wait": { "type": "string", "description": "Pausa explícita. Usar con moderación." },
+        "awaitsUpTo": { "type": "string", "description": "Espera máxima de 'awaits' cuando la consecuencia es lenta a propósito (un borrador de IA), ej. '45s'. Default 10s." },
         "shot": { "type": "string", "description": "Nombre de una captura extra." }
       }
     }

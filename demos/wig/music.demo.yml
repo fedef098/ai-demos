@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: music
+product: BlueButterfly
+archetype: crud
+title: The music for her service, and when each song plays
+titleCard: false
+promise: >
+  Margaret picks the songs for her service from playlists made for funerals or by
+  searching any song, and says when each one plays, so nobody has to guess.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Music): how the owner
+    chooses the music of her service today.
+  in:
+    - Getting to Music from the plan dashboard (Service → Music)
+    - The two ways to add songs, curated playlists and search
+    - Adding a song from a playlist and one from search
+    - Sorting songs into the moments of the service (Mass, Outside service, Memorial page)
+    - Let loved ones decide, for an owner who is not sure
+    - The songs in the plan recap her family reads
+  out:
+    - Playing previews (the narration would talk over the song)
+    - Custom categories and drag to reorder (mentioned, not shown)
+    - Linking a Spotify account
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). A fresh +test owner with the complete plan,
+    created by the seed through the QA-only quick-create, with no music yet.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, planning her own service ahead of time, with the complete plan.
+    auth: { via: storageState, file: ./seeds/.state/music-owner.json }
+
+world:
+  seed: ./seeds/music.mjs
+  assert:
+    - Margaret has the complete plan and no music yet
+
+scenes:
+  - id: from-plan
+    title: "Music lives in her service"
+    proves: Music is one part of the service section of the plan.
+    covers: [music-entry]
+    watch: Service is a Complete Plan section; its parts are listed in the sidebar.
+    beats:
+      - as: margaret
+        go: /plan
+        awaits: sidebar-service-expand
+        say: Margaret has her plan open. Her service is one section, and music is part of it.
+      - click: sidebar-service-expand
+        awaits: sidebar-music
+      - click: sidebar-music
+        awaits: music-add-first
+        say: This is where she decides what plays, and when.
+
+  - id: playlists
+    title: "Playlists made for this moment"
+    proves: She can start from curated playlists for funerals and memorials, with no account to link.
+    covers: [music-curated-playlists]
+    watch: The playlists are curated by BlueButterfly; no streaming account is needed.
+    beats:
+      - click: music-add-first
+        awaits: music-source-playlists
+        say: She can start from playlists made for funerals, or look up any song herself.
+      - click: music-source-playlists
+        awaits: playlist-instrumental
+        say: Country, gospel, pop, instrumental. Each one ready to browse.
+      - click: playlist-instrumental
+        awaits: playlist-song-first
+      - click: playlist-song-first
+        awaits: music-modal-done
+        say: Amazing Grace on piano, for when her guests arrive.
+
+  - id: search
+    title: "Any song she has in mind"
+    proves: Search finds any song, artist or album, and adds it to the same list.
+    covers: [music-search]
+    watch: Results come from the music catalog; genre filter and playlists are on the same screen.
+    beats:
+      - click: music-modal-back
+        awaits: playlist-instrumental
+      - click: music-modal-back
+        awaits: music-source-search
+      - click: music-source-search
+        awaits: music-search-input
+      - type: { target: music-search-input, text: "What a Wonderful World" }
+        awaits: search-song-first
+        say: Or the one song she already knows she wants.
+      - click: search-song-first
+      - click: music-modal-done
+        awaits: song-wonderful
+        say: Both songs are now in her plan.
+
+  - id: moments
+    title: "When each song plays"
+    objection: true
+    proves: Each song is placed in a moment of the service, so her family knows when to play it.
+    covers: [music-categories]
+    watch: Categories can be added for other moments; songs reorder by dragging.
+    beats:
+      - click: song-grace-menu
+        awaits: song-grace-move-mass
+        say: A list of songs isn't enough. Her family also needs to know when each one plays.
+      - click: song-grace-move-mass
+      - click: music-tab-mass
+        awaits: song-grace
+        say: Amazing Grace goes to the Mass.
+      - hover: music-tab-outside
+        say: Outside the service, or on her memorial page, works the same way.
+
+  - id: undecided
+    title: "If she isn't sure"
+    proves: An owner who would rather not choose can leave the music to her loved ones.
+    covers: [music-let-loved-decide]
+    watch: Checking it tells the family the choice is theirs.
+    beats:
+      - hover: music-let-loved
+        say: And if she'd rather not choose, she can leave the music to her loved ones.
+
+  - id: recap
+    title: "What her family will read"
+    proves: The songs are in the plan recap her family reads.
+    covers: [music-recap]
+    watch: The recap is the page her trusted contacts read.
+    hold: 2s
+    beats:
+      - click: view-plan
+        awaits: recap-music
+        say: Her plan recap now lists her songs, so her family has them in one place.
+      - hover: recap-music

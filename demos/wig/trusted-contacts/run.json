@@ -1,0 +1,52 @@
+{
+  "id": "trusted-contacts",
+  "title": "Who she trusts with her plan, and how much they see now",
+  "promise": "Margaret names her daughter as a trusted contact and decides what Ellen can see or edit today, knowing Ellen gets everything when the time comes.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T18:34:20.666Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 63720,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 2707669,
+    "sha256": "31016e3d37ea098be79c293e36c0acfba410f7495c4d0d0c7e0b7be6a620bfa9"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "from-plan",
+      "title": "The person who carries out her wishes",
+      "proves": "Trusted Contacts is where the owner names who will act on her plan.",
+      "watch": "Trusted Contacts is free, part of every plan.",
+      "startMs": 2,
+      "endMs": 10634
+    },
+    {
+      "id": "add",
+      "title": "Her daughter, Ellen",
+      "proves": "A contact is added with a name and an email.",
+      "watch": "A phone number is optional.",
+      "startMs": 10634,
+      "endMs": 22223
+    },
+    {
+      "id": "access",
+      "title": "Some of it now, all of it later",
+      "proves": "The owner decides which sections the contact can view or edit today; full access comes when the time comes.",
+      "watch": "Access can be changed at any time from the contact's card.",
+      "startMs": 22223,
+      "endMs": 47054
+    },
+    {
+      "id": "invite",
+      "title": "An invitation, not a password",
+      "proves": "The contact is invited by email and shows as Pending until she sets up her own access.",
+      "watch": "Ellen sets up her own sign-in and a security key; Margaret never shares a password.",
+      "startMs": 47054,
+      "endMs": 63720
+    }
+  ]
+}

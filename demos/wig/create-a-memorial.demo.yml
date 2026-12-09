@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: create-a-memorial
+product: BlueButterfly
+archetype: login-onboarding
+title: A memorial page for her dad, live in a few minutes
+titleCard: false
+promise: >
+  Ellen builds a memorial page for her father in a few guided steps, adds the service
+  details, and publishes it when she is ready.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Memorial page): how a
+    family member creates, edits and publishes a memorial page.
+  in:
+    - The guided creation (name, dates, relationship, photo, theme)
+    - The private preview before anything is public
+    - Adding a service to the page from the editor
+    - Publishing the page
+  out:
+    - Tributes and condolences from visitors (the Tributes video)
+    - Upgrading the page and payments (the Payments video)
+    - Guests and RSVPs
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). A fresh +test account that came for a memorial and
+    has none yet, created by the seed. The portrait is an AI-generated sample bundled with the app.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: ellen
+    name: Ellen Hayes
+    context: Her father Tom passed away last week. She is making his memorial page.
+    auth: { via: storageState, file: ./seeds/.state/memorial-owner.json }
+
+world:
+  seed: ./seeds/create-a-memorial.mjs
+  assert:
+    - Ellen is signed in and has no memorial page yet
+
+scenes:
+  - id: name
+    title: "One page for her dad"
+    proves: Creating a memorial starts with a guided step, one question at a time.
+    covers: [memorial-create]
+    watch: One question per screen, written for someone who is grieving.
+    beats:
+      - as: ellen
+        go: /memorials
+        awaits: mem-first-name
+      - wait: 4s
+        say: Ellen's father passed away last week. She wants one page where everyone can find him.
+      - type: { target: mem-first-name, text: "Tom" }
+      - type: { target: mem-last-name, text: "Hayes" }
+        say: It starts with one simple question at a time.
+      - click: mem-name-continue
+        awaits: mem-born-month
+
+  - id: dates
+    title: "The dates, and who he was to her"
+    proves: Birth and passing dates and the relationship feed the page header.
+    covers: [memorial-create]
+    beats:
+      - select: { target: mem-born-month, value: "April" }
+      - select: { target: mem-born-day, value: "12" }
+      - select: { target: mem-born-year, value: "1950" }
+        say: When he was born,
+      - click: mem-born-continue
+        awaits: mem-passed-month
+      - select: { target: mem-passed-month, value: "November" }
+      - select: { target: mem-passed-day, value: "28" }
+      - select: { target: mem-passed-year, value: "2026" }
+        say: when he passed,
+      - click: mem-passed-continue
+        awaits: mem-relationship
+      - select: { target: mem-relationship, value: "Child" }
+        say: and that he was her dad.
+      - click: mem-relationship-continue
+        awaits: mem-photo-drop
+
+  - id: photo
+    title: "The photo she loves"
+    proves: The portrait is uploaded and framed for the page's circle.
+    covers: [memorial-photo]
+    beats:
+      - upload: { target: mem-photo-drop, file: ./assets/photos/tom-portrait.jpg }
+        awaits: mem-crop-apply
+        say: She adds the photo she loves of him,
+      - click: mem-crop-apply
+        say: and frames it for the page.
+      - click: mem-photo-continue
+        awaits: mem-theme-roses-blue
+
+  - id: theme
+    title: "A look that feels like him"
+    objection: true
+    proves: The theme is chosen up front, and the page stays private until she publishes it.
+    covers: [memorial-theme, memorial-preview]
+    watch: Nothing is public yet; the banner says so.
+    beats:
+      - click: mem-theme-roses-blue
+        say: She picks a theme. It can be changed at any time.
+      - click: mem-theme-continue
+        awaits: mem-preview-banner
+        awaitsUpTo: 30s
+        say: There's Tom's page.
+      - hover: mem-preview-banner
+        say: Nobody else can see it yet. Ellen decides when it goes out.
+
+  - id: service
+    title: "When and where to gather"
+    proves: The service is added from the editor, with its date and time zone.
+    covers: [memorial-edit, memorial-services]
+    watch: The time zone is the place's, so out-of-town guests see the right time.
+    beats:
+      - click: mem-back-to-editor
+        awaits: mem-sidebar-page
+      - click: mem-sidebar-page
+        awaits: mem-services-card
+        say: From the editor, she adds what people will ask her first.
+      - click: mem-services-card
+        awaits: mem-add-memorial-service
+      - click: mem-add-memorial-service
+        awaits: mem-service-name
+      - type: { target: mem-service-name, text: "Celebration of Life" }
+      - type: { target: mem-service-date, text: "2026-12-19" }
+        say: A celebration of life, on Saturday the nineteenth,
+      - click: mem-service-tz
+      - click: mem-service-tz-eastern
+        say: in the time zone of the place, so every guest sees the right time.
+      - click: mem-service-save
+        awaits: mem-service-saved
+
+  - id: publish
+    title: "Live, ready to share"
+    proves: One click publishes the page, and it can be unpublished just as easily.
+    covers: [memorial-publish]
+    hold: 2s
+    beats:
+      - click: mem-publish
+        awaits: mem-view-live
+        say: When she's ready, one click, and Tom's page is live.
+      - hover: mem-share
+        say: Now Ellen can share it with everyone who loved him.

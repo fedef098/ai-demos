@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: your-story
+product: BlueButterfly
+archetype: crud
+title: Her life story, in her words, and the first draft of her obituary
+titleCard: false
+promise: >
+  Margaret writes her story the way she would tell it, BlueButterfly sorts it into her
+  life story, and a first draft of her obituary comes out of her own words.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Obituary): how Your Story
+    and the obituary work today.
+  in:
+    - Getting to Life Story from the plan dashboard
+    - The five parts of her story
+    - Write my story, and what BlueButterfly finds in it before saving
+    - Her story filled in from what she wrote
+    - Generating the obituary with a tone, and the editor
+  out:
+    - Recording the story by voice (the same flow, spoken)
+    - The memoir and the eulogy (same cards, same flow)
+    - Publishing the obituary on a memorial page
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). A fresh +test owner with the complete plan and an
+    empty story, created by the seed. The extraction and the draft are the real AI, live.
+  approved_by: "Federico, 2026-12-08 (standing approval: scripts at Claude's judgment)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Hayes
+    context: Seventy-two, a retired teacher writing down her own story.
+    auth: { via: storageState, file: ./seeds/.state/story-owner.json }
+
+world:
+  seed: ./seeds/your-story.mjs
+  assert:
+    - Margaret has the complete plan and an empty life story
+
+scenes:
+  - id: from-plan
+    title: "Her story, told her way"
+    proves: Life Story is its own section, in five parts.
+    covers: [story-entry]
+    watch: The five parts are who she is, loved ones, milestones, character and legacy.
+    beats:
+      - as: margaret
+        go: /plan
+        awaits: sidebar-life-story
+        say: Margaret wants her story told the way she'd tell it.
+      - click: sidebar-life-story
+        awaits: story-who
+      - hover: story-who
+        say: Her life story has five parts. Who she is, her loved ones, her milestones,
+      - hover: story-legacy
+        say: what defined her, and how she'd like to be remembered.
+
+  - id: write
+    title: "She just writes"
+    proves: She can write her story as free text instead of filling in each part.
+    covers: [story-write]
+    watch: Record story does the same by voice.
+    beats:
+      - click: story-write
+        awaits: story-write-text
+        say: She doesn't have to fill in each part. She can just write it, like telling a friend.
+      - type: { target: story-write-text, text: "I was born Margaret Ann Hayes in Dayton, Ohio, in 1953. I taught third grade at Lincoln Elementary from 1978 to 2009. I married Tom in 1976, and we had Ellen and David. I love my rose garden, Sunday dinners and a good mystery novel." }
+      - click: story-write-save
+        awaits: story-found
+        awaitsUpTo: 45s
+        say: BlueButterfly reads it and finds the pieces of her story.
+
+  - id: found
+    title: "Nothing saved until she sees it"
+    objection: true
+    proves: What the AI found is shown to her before anything is saved, and stays editable.
+    covers: [story-extraction-review]
+    watch: If a new answer contradicts one she already gave, she is asked which to keep.
+    beats:
+      - hover: story-found
+        say: Before anything is saved, it shows her exactly what it found. Her name, where she's from,
+      - hover: story-found-confirm
+        say: her family and her milestones. She can edit any of it later.
+      - click: story-found-confirm
+        awaits: story-who-filled
+      - hover: story-who-filled
+        say: And her story fills in, part by part.
+
+  - id: obituary
+    title: "A first draft, from her own words"
+    proves: The obituary is drafted from her story, in the tone she picks.
+    covers: [obituary-draft]
+    watch: Memoir and eulogy are drafted the same way.
+    beats:
+      - click: obituary-generate
+        awaits: tone-warm
+        say: From that story, a first draft of her obituary.
+      - click: tone-warm
+        say: She picks the tone. Warm and celebratory.
+      - click: tone-confirm
+        awaits: obituary-editor
+        awaitsUpTo: 60s
+        say: It's written only from what she told it. Her classroom, Tom, Ellen and David, her roses.
+
+  - id: editor
+    title: "Hers to change"
+    proves: The draft opens in an editor; she can change it, print it and save it.
+    covers: [obituary-edit]
+    watch: Saving a new draft over an old one asks first.
+    hold: 2s
+    beats:
+      - hover: obituary-editor
+        say: It's only a draft. She can change any word, or print it.
+      - click: obituary-save
+        awaits: obituary-saved
+        say: When the time comes, her family starts from her words, not a blank page.

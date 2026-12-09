@@ -1,0 +1,76 @@
+{
+  "id": "start-a-plan",
+  "title": "Starting a plan, from the first question to her dashboard",
+  "promise": "Margaret answers a few gentle questions, makes her first real choice before she even has an account, and lands on a plan that already holds it.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T17:02:19.452Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 143160,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 5568911,
+    "sha256": "1a092d6d218caa74d6d4af044109f6c9eaafcd48e34b9bb50a44e9b18e20c4f8"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "way-in",
+      "title": "Four reasons to come",
+      "proves": "One entry asks why the visitor is here and shapes the rest of the flow around it.",
+      "watch": "The home page Get started button is the main way in for a new visitor.",
+      "startMs": 3,
+      "endMs": 22344
+    },
+    {
+      "id": "priority",
+      "title": "What matters most",
+      "proves": "The flow asks what she cares about and recommends the first task from it.",
+      "watch": "The priority picks which task is marked recommended on the next screen.",
+      "startMs": 22344,
+      "endMs": 30929
+    },
+    {
+      "id": "tasks",
+      "title": "One small task to begin",
+      "proves": "She starts with one task, recommended from her answer; Premium ones are visible and marked.",
+      "watch": "The service-type task is Premium; tapping Unlock opens the plans, covered in the payments video.",
+      "startMs": 30929,
+      "endMs": 45744
+    },
+    {
+      "id": "choices",
+      "title": "Her first real decision",
+      "proves": "The burial-choices task branches on her answers; cremation leads to method, provider, urn and ashes.",
+      "watch": "Every option has a Learn more; she can skip and come back.",
+      "startMs": 45744,
+      "endMs": 73906
+    },
+    {
+      "id": "account",
+      "title": "An account only when there's something to keep",
+      "proves": "The account is asked for after she has made a choice, not before.",
+      "watch": "QA automation mode creates the account already confirmed; in real life she confirms by email.",
+      "startMs": 73906,
+      "endMs": 106863
+    },
+    {
+      "id": "kept",
+      "title": "Nothing she said is lost",
+      "proves": "The answers she gave before having an account are already in her plan when it opens.",
+      "watch": "The summary line is the burial-choices task, written to the plan at signup.",
+      "startMs": 106863,
+      "endMs": 116895
+    },
+    {
+      "id": "dashboard",
+      "title": "Her plan, one section at a time",
+      "proves": "The dashboard shows what she can fill today, what the full plan adds, and April to help.",
+      "watch": "Trusted Contacts, Religious Preferences and Physical Being are free; the rest unlock with a plan.",
+      "startMs": 116895,
+      "endMs": 143160
+    }
+  ]
+}

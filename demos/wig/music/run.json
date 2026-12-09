@@ -1,0 +1,68 @@
+{
+  "id": "music",
+  "title": "The music for her service, and when each song plays",
+  "promise": "Margaret picks the songs for her service from playlists made for funerals or by searching any song, and says when each one plays, so nobody has to guess.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-08T17:45:28.753Z",
+  "commit": "2b4fd86",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 79320,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 3707236,
+    "sha256": "23528d5ffc489ace64c1fa0ade8ac35b47b8e1bee644c569171711199d2f81f8"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "from-plan",
+      "title": "Music lives in her service",
+      "proves": "Music is one part of the service section of the plan.",
+      "watch": "Service is a Complete Plan section; its parts are listed in the sidebar.",
+      "startMs": 2,
+      "endMs": 12341
+    },
+    {
+      "id": "playlists",
+      "title": "Playlists made for this moment",
+      "proves": "She can start from curated playlists for funerals and memorials, with no account to link.",
+      "watch": "The playlists are curated by BlueButterfly; no streaming account is needed.",
+      "startMs": 12341,
+      "endMs": 31200
+    },
+    {
+      "id": "search",
+      "title": "Any song she has in mind",
+      "proves": "Search finds any song, artist or album, and adds it to the same list.",
+      "watch": "Results come from the music catalog; genre filter and playlists are on the same screen.",
+      "startMs": 31200,
+      "endMs": 45993
+    },
+    {
+      "id": "moments",
+      "title": "When each song plays",
+      "proves": "Each song is placed in a moment of the service, so her family knows when to play it.",
+      "watch": "Categories can be added for other moments; songs reorder by dragging.",
+      "startMs": 45993,
+      "endMs": 62310
+    },
+    {
+      "id": "undecided",
+      "title": "If she isn't sure",
+      "proves": "An owner who would rather not choose can leave the music to her loved ones.",
+      "watch": "Checking it tells the family the choice is theirs.",
+      "startMs": 62310,
+      "endMs": 67934
+    },
+    {
+      "id": "recap",
+      "title": "What her family will read",
+      "proves": "The songs are in the plan recap her family reads.",
+      "watch": "The recap is the page her trusted contacts read.",
+      "startMs": 67934,
+      "endMs": 79320
+    }
+  ]
+}
