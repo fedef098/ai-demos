@@ -1,0 +1,44 @@
+{
+  "id": "referrals",
+  "title": "Margaret brings a friend, and sees her join",
+  "promise": "Margaret invites a friend to plan ahead from her referrals page, the friend signs up from her phone with Margaret's link, and Margaret sees her listed as signed up.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-09T18:40:25.805Z",
+  "commit": "13f1188",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 61800,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 2082805,
+    "sha256": "8a360c8f665fb9f5f8a90a3d8cd21545b53c7d21c3d6eea3b4f9f5112ae1a2a5"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "invite",
+      "title": "Her friends should have this too",
+      "proves": "The owner invites people by email from one page, or shares her personal link.",
+      "watch": null,
+      "startMs": 10,
+      "endMs": 18174
+    },
+    {
+      "id": "join",
+      "title": "Susan signs up from the link",
+      "proves": "The link takes the friend straight to sign up, and the account is tied to Margaret.",
+      "watch": null,
+      "startMs": 18174,
+      "endMs": 43044
+    },
+    {
+      "id": "track",
+      "title": "Margaret sees who joined",
+      "proves": "The owner sees each invitation move from pending to signed up, by name.",
+      "watch": null,
+      "startMs": 43044,
+      "endMs": 61800
+    }
+  ]
+}

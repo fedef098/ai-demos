@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: ways-to-help
+product: BlueButterfly
+archetype: crud
+title: The help the family needs, and who offers it
+titleCard: false
+promise: >
+  Ellen lists the practical help her family needs on Tom's memorial page, a friend offers to
+  drive guests from her phone, and Ellen decides who takes the task.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Ways to help): how the family
+    asks for practical help on the memorial page and how visitors volunteer.
+  in:
+    - Picking tasks from the suggestions, with a note for helpers
+    - The tasks on the public page, with "Offer your help"
+    - A visitor volunteering from a phone, no account
+    - The family accepting the offer
+  out:
+    - Meal Train (needs an external link)
+    - RSVPs and "keep me posted"
+    - Creating and publishing the page (the memorial video)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). The seed creates a +test account with Tom's page on the
+    full package, already published, with no tasks. Ruth's address is a +test alias.
+  approved_by: "Federico, 2026-12-09 (decision doc: record Ways to help, Gifts and Referrals)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: ellen
+    name: Ellen Hayes
+    context: Tom's daughter. She runs his memorial page.
+    auth: { via: storageState, file: ./seeds/.state/helpers-owner.json }
+  - as: ruth
+    name: Ruth Delaney
+    context: An old friend of Tom's. She got the link to his page in a text.
+    device: iphone
+    label: Ruth, a friend
+    auth: { via: none }
+
+world:
+  seed: ./seeds/ways-to-help.mjs
+  assert:
+    - Tom's memorial page is published, on the full package, with no ways to help yet
+
+scenes:
+  - id: ask
+    title: "What the family needs this week"
+    proves: The family picks practical tasks from suggestions and adds a note for helpers.
+    covers: [ways-to-help-tasks]
+    watch: Suggestions are one click; "Add a Task" covers anything else.
+    beats:
+      - as: ellen
+        go: /memorials/${MEMORIAL_ID}/ways-to-help
+        awaits: wth-step
+        say: People keep asking Ellen how they can help. Now she can tell them.
+      - click: wth-suggest-rides
+        awaits: wth-modal
+        say: She picks rides for the funeral guests from the suggestions,
+      - type: { target: wth-description, text: "Saturday, December 19. From St. Mark's to Lakeview Cemetery and back." }
+        say: and adds the details a driver needs.
+      - click: wth-save
+        awaits: wth-task-rides
+      - click: wth-suggest-mail
+        awaits: wth-modal
+      - click: wth-save
+        awaits: wth-task-mail
+        say: Picking up Tom's mail goes on the list too.
+
+  - id: offer
+    title: "A friend raises her hand"
+    proves: Visitors see the tasks on the page and volunteer from their phone, no account needed.
+    covers: [ways-to-help-volunteer]
+    watch: Only the family sees the volunteer's contact details.
+    beats:
+      - as: ruth
+        go: /memorial/${MEMORIAL_SLUG}
+        awaits: wth-public-task
+        say: Ruth opens Tom's page from the link the family sent.
+      - scroll: wth-public-task
+        say: The tasks are right there, under "Volunteer".
+      - click: wth-offer
+        awaits: wth-vol-first
+        say: She can drive on Saturday, so she offers.
+      - type: { target: wth-vol-first, text: "Ruth" }
+      - type: { target: wth-vol-last, text: "Delaney" }
+      - type: { target: wth-vol-email, text: "federicofiorottowork+ruth+test@gmail.com" }
+      - type: { target: wth-vol-phone, text: "2125550143" }
+        say: Only the family will see how to reach her.
+      - click: wth-vol-submit
+        awaits: wth-vol-success
+        say: Her offer goes straight to Ellen.
+
+  - id: accept
+    title: "Ellen decides who helps"
+    objection: true
+    proves: An offer is not a commitment until the family accepts it.
+    covers: [ways-to-help-accept]
+    hold: 2s
+    beats:
+      - as: ellen
+        go: /memorials/${MEMORIAL_ID}/ways-to-help
+        awaits: wth-volunteer
+        say: Ellen sees who offered, with their email, before saying yes.
+      - click: wth-accept
+        awaits: wth-accepted
+        say: She accepts Ruth's offer. The rides are covered,
+      - highlight: wth-accepted
+        say: and Ellen has one less thing to worry about.

@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: referrals
+product: BlueButterfly
+archetype: login-onboarding
+title: Margaret brings a friend, and sees her join
+titleCard: false
+promise: >
+  Margaret invites a friend to plan ahead from her referrals page, the friend signs up from
+  her phone with Margaret's link, and Margaret sees her listed as signed up.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Referrals): how an owner invites
+    people and follows who joined.
+  in:
+    - The referrals page, how it works
+    - Inviting by email
+    - A friend signing up from the referral link, on a phone
+    - The list: pending and signed up
+  out:
+    - The referral discount at checkout
+    - Sharing on Facebook, X or WhatsApp
+    - The reminder email
+  environment: >
+    QA (https://qa-app.bluebutterfly.com). The seed creates Margaret's +test account with a full
+    plan and mints a fresh +test address and password for Susan.
+  approved_by: "Federico, 2026-12-09 (decision doc: record Ways to help, Gifts and Referrals)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+
+cast:
+  - as: margaret
+    name: Margaret Ellison
+    context: She finished her plan and wants her friends to do the same.
+    auth: { via: storageState, file: ./seeds/.state/referrals-owner.json }
+  - as: susan
+    name: Susan Park
+    context: Margaret's friend from church. She has been meaning to get organized.
+    device: iphone
+    label: Susan, a friend
+    auth: { via: none }
+
+world:
+  seed: ./seeds/referrals.mjs
+  assert:
+    - Margaret has a full plan and hasn't invited anyone yet
+
+scenes:
+  - id: invite
+    title: "Her friends should have this too"
+    proves: The owner invites people by email from one page, or shares her personal link.
+    covers: [referrals-invite]
+    beats:
+      - as: margaret
+        go: /referrals
+        awaits: ref-view
+        say: Margaret's plan is done, and she keeps telling her friends about it.
+      - highlight: ref-steps
+        say: From her referrals page, she can invite them herself.
+      - type: { target: ref-emails, text: "${SUSAN_EMAIL}" }
+        say: She types Susan's email,
+      - click: ref-send
+        awaits: ref-row-pending
+        say: and the invitation goes out with her personal link.
+
+  - id: join
+    title: "Susan signs up from the link"
+    proves: The link takes the friend straight to sign up, and the account is tied to Margaret.
+    covers: [referrals-signup]
+    beats:
+      - as: susan
+        go: /signup?ref=${REF_CODE}&testMode=1
+        awaits: ref-signup-heading
+        say: Susan opens the invitation on her phone.
+      - type: { target: signup-first-name, text: "Susan" }
+      - type: { target: signup-last-name, text: "Park" }
+      - type: { target: signup-email, text: "${SUSAN_EMAIL}" }
+        say: A name, an email and a password, and she's in.
+      - type: { target: signup-password, text: "${SUSAN_PASSWORD}" }
+      - type: { target: signup-confirm-password, text: "${SUSAN_PASSWORD}" }
+      - click: signup-coppa
+      - click: signup-submit
+        awaits: dashboard-summary
+        say: Her own plan is waiting for her.
+
+  - id: track
+    title: "Margaret sees who joined"
+    objection: true
+    proves: The owner sees each invitation move from pending to signed up, by name.
+    covers: [referrals-track]
+    hold: 2s
+    beats:
+      - as: margaret
+        go: /referrals
+        awaits: ref-row-signed
+        say: Back on Margaret's page, Susan is no longer pending.
+      - highlight: ref-row-signed
+        say: She signed up, and Margaret knows her friend is getting organized too.

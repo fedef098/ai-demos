@@ -192,3 +192,30 @@ capabilities:
   - id: pay-unlocked
     title: Premium sections open right after paying
     priority: medium
+  - id: ways-to-help-tasks
+    title: The family lists practical tasks on the memorial page
+    priority: medium
+  - id: ways-to-help-volunteer
+    title: Visitors volunteer for a task from the page, no account
+    priority: medium
+  - id: ways-to-help-accept
+    title: The family accepts or declines each offer
+    priority: medium
+  - id: gifts-choose
+    title: The family picks which sympathy gifts appear on the memorial page
+    priority: medium
+  - id: gifts-charity
+    title: Donations in the person's name go to a charity the family chooses
+    priority: medium
+  - id: gifts-send
+    title: A visitor sends a meal or ride gift card with a message
+    priority: medium
+  - id: referrals-invite
+    title: The owner invites people by email or with a personal link
+    priority: low
+  - id: referrals-signup
+    title: A friend signs up from the referral link
+    priority: low
+  - id: referrals-track
+    title: The owner sees who was invited and who signed up
+    priority: low

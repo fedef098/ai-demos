@@ -1,0 +1,44 @@
+{
+  "id": "ways-to-help",
+  "title": "The help the family needs, and who offers it",
+  "promise": "Ellen lists the practical help her family needs on Tom's memorial page, a friend offers to drive guests from her phone, and Ellen decides who takes the task.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-09T18:35:09.628Z",
+  "commit": "13f1188",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 74920,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 2285877,
+    "sha256": "68551e1279262405200a150a13f6f91d7e35509110b0abd97f96549f86e8219d"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "ask",
+      "title": "What the family needs this week",
+      "proves": "The family picks practical tasks from suggestions and adds a note for helpers.",
+      "watch": "Suggestions are one click; \"Add a Task\" covers anything else.",
+      "startMs": 9,
+      "endMs": 22777
+    },
+    {
+      "id": "offer",
+      "title": "A friend raises her hand",
+      "proves": "Visitors see the tasks on the page and volunteer from their phone, no account needed.",
+      "watch": "Only the family sees the volunteer's contact details.",
+      "startMs": 22777,
+      "endMs": 52988
+    },
+    {
+      "id": "accept",
+      "title": "Ellen decides who helps",
+      "proves": "An offer is not a commitment until the family accepts it.",
+      "watch": null,
+      "startMs": 52988,
+      "endMs": 74920
+    }
+  ]
+}

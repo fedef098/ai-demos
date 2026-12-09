@@ -1,0 +1,44 @@
+{
+  "id": "gifts",
+  "title": "Gifts that help the family, chosen by the family",
+  "promise": "Ellen chooses how people can support her family on Tom's page, meals and a charity in his name, and a friend sends dinner from her phone in under a minute.\n",
+  "product": "BlueButterfly",
+  "recordedAt": "2026-12-09T18:38:20.552Z",
+  "commit": "13f1188",
+  "baseUrl": "https://qa-app.bluebutterfly.com",
+  "durationMs": 63880,
+  "video": {
+    "file": "demo.mp4",
+    "poster": "poster.jpg",
+    "narrated": true,
+    "bytes": 1969817,
+    "sha256": "20a85dd297c09ddf82c29ef966580296548b7a4c0ba84544b9203b62730e97c1"
+  },
+  "usedFixtures": [],
+  "scenes": [
+    {
+      "id": "choose",
+      "title": "What would actually help",
+      "proves": "The family turns on only the gifts it wants, from one list.",
+      "watch": "Flowers, meals, rides, fundraisers and charities all live in the same step.",
+      "startMs": 8,
+      "endMs": 16558
+    },
+    {
+      "id": "charity",
+      "title": "In Tom's name",
+      "proves": "The family picks a charity for donations in lieu of flowers.",
+      "watch": null,
+      "startMs": 16558,
+      "endMs": 26298
+    },
+    {
+      "id": "send",
+      "title": "Dinner for the family, from a phone",
+      "proves": "A visitor sends a gift card code with a message, no account needed, and no money passes through BlueButterfly.",
+      "watch": "The card is bought on Uber's own store; BlueButterfly only carries the code and the note.",
+      "startMs": 26298,
+      "endMs": 63880
+    }
+  ]
+}
