@@ -219,3 +219,15 @@ capabilities:
   - id: referrals-track
     title: The owner sees who was invited and who signed up
     priority: low
+  - id: admin-metrics
+    title: The team sees revenue, users, conversions and plan completion on one screen
+    priority: medium
+  - id: admin-ai-spend
+    title: The team sees what AI costs per day and which accounts hit their limit
+    priority: medium
+  - id: admin-users
+    title: The team finds a user and sees their profile, plan and payments
+    priority: medium
+  - id: admin-test-accounts
+    title: Test accounts are flagged and kept out of the numbers
+    priority: medium

@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../../plugins/demofed/skills/demofed/templates/demo.schema.json
+id: admin
+product: BlueButterfly
+archetype: admin-panel
+title: The admin panel, from the numbers to one family
+titleCard: false
+promise: >
+  The BlueButterfly team sees how the platform is doing, what AI costs, and everything about one
+  account, while test accounts stay out of the numbers.
+
+intake:
+  audience: >
+    Donna and the BlueButterfly team, in efetrack (BlueButterfly → Admin): what the team can see
+    and do from the admin panel.
+  in:
+    - Platform Metrics (revenue, users, conversions, plan completion)
+    - AI spend and the daily ceilings
+    - Finding a user and opening their profile, plan, April minutes and payments
+    - Test accounts flagged and kept out of the metrics
+  out:
+    - Login As, blocking an account, marking someone deceased (they act on a real account)
+    - CMS, email templates, feature flags and scheduled jobs (internal tooling)
+    - The emailed-code check itself (it was passed once, before recording)
+  environment: >
+    QA (https://qa-app.bluebutterfly.com), signed in as the QA admin with a session that already
+    passed the emailed code. The seed creates a fresh +test account, Margaret Hayes, to look up.
+    The numbers are QA's, from test activity.
+  approved_by: "Federico, 2026-12-09 (decision doc: send the code now and record Admin)"
+
+viewport: desktop
+locale: en-US
+timezone: America/New_York
+narration:
+  provider: elevenlabs
+  voice: hpp4J3VqNfWAUOO0d1Us   # Bella
+  model: eleven_v4
+pace: medium
+captions: false
+chapter: { position: top-right, top: 80 }
+
+hide:
+  - '[data-testid="support-launcher"]'
+  - '[data-testid="cookie-banner"]'
+  - '[data-testid="admin-passkey-reminder"]'
+
+cast:
+  - as: admin
+    name: The BlueButterfly team
+    context: Runs support and keeps an eye on the business.
+    auth: { via: storageState, file: ./seeds/.state/admin.json }
+
+world:
+  seed: ./seeds/admin.mjs
+  assert:
+    - The admin session has already passed the emailed code
+    - Margaret Hayes exists as a fresh +test account with the complete plan
+
+scenes:
+  - id: numbers
+    title: "How the platform is doing"
+    proves: Revenue, users, conversions and plan completion live on one screen.
+    covers: [admin-metrics]
+    beats:
+      - as: admin
+        go: /admin
+        awaits: adm-metrics
+        say: The team opens the admin panel. Revenue, users and conversions come first.
+      - scroll: adm-step-completion
+        say: Further down, signups over time and how far people get through their plans.
+
+  - id: spend
+    title: "What AI costs, and where it stops"
+    proves: Daily AI spend, a projection for the month, and the accounts that hit their ceiling.
+    covers: [admin-ai-spend]
+    beats:
+      - click: adm-nav-usage
+        awaits: adm-usage-title
+        say: AI spend has its own page, with a projection for the month.
+      - scroll: adm-usage-ceiling
+        say: Every account has a daily ceiling, and the team sees who reached it.
+      - scroll: adm-usage-where
+        say: And which features the money goes to.
+
+  - id: find
+    title: "One family, one click away"
+    proves: Support finds an account by name and sees the profile and the plan together.
+    covers: [admin-users]
+    beats:
+      - click: adm-nav-users
+        awaits: adm-users-search
+        say: When a family writes in, support starts here.
+      - type: { target: adm-users-search, text: "Margaret" }
+        awaits: adm-users-subject
+        say: A first name is enough to find Margaret.
+      - click: adm-users-subject
+        awaits: adm-user-name
+        say: Her profile and her plan are side by side.
+
+  - id: test-accounts
+    title: "Our own tests don't count as customers"
+    objection: true
+    proves: Test accounts are tagged on sight and left out of revenue, signups and conversions.
+    covers: [admin-test-accounts]
+    watch: Any address with +test is flagged at signup; the metrics filter on that flag.
+    beats:
+      - scroll: adm-user-test
+        say: Margaret signed up with a plus-test address, so she is tagged as a test account.
+        hold: 1s
+      - scroll: adm-user-april
+        say: Test charges never show up as sales in the numbers the team just looked at.
+      - scroll: adm-user-refunds
+        say: For real customers, April minutes and refunds are handled right from this page.
+        hold: 2s
